@@ -7,6 +7,22 @@ type BlogResponse = {
   data?: BlogRecord;
 };
 
+type PaginatedBlogListResponse = {
+  success: boolean;
+  message?: string;
+  data?: {
+    items: BlogRecord[];
+    pagination: {
+      page: number;
+      limit: number;
+      totalItems: number;
+      totalPages: number;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+    };
+  };
+};
+
 type BlogListResponse = {
   success: boolean;
   message?: string;
@@ -20,14 +36,16 @@ type DeleteBlogResponse = {
 
 // ─── Public (frontend) ────────────────────────────────────────────────────────
 
-export async function getPublicBlogs() {
-  const response = await axios.get<BlogListResponse>("/api/users/blogs");
+export async function getPublicBlogs({ page = 1, limit = 15 }: { page?: number; limit?: number } = {}) {
+  const response = await axios.get<PaginatedBlogListResponse>("/api/users/blogs", {
+    params: { page, limit },
+  });
 
-  if (!response.data?.success) {
+  if (!response.data?.success || !response.data.data) {
     throw new Error(response.data?.message || "Failed to load blog posts");
   }
 
-  return response.data.data ?? [];
+  return response.data.data;
 }
 
 export async function getPublicBlogBySlug(slug: string) {

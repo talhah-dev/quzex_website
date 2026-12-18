@@ -1,4 +1,5 @@
 import * as React from "react";
+import Link from "next/link";
 import { Slot } from "radix-ui";
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -42,8 +43,9 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
   return <li {...props} />;
 }
 
-type PaginationLinkProps = React.ComponentProps<"a"> &
+type PaginationLinkProps = Omit<React.ComponentProps<typeof Link>, "href"> &
   VariantProps<typeof paginationLinkVariants> & {
+    href?: React.ComponentProps<typeof Link>["href"];
     asChild?: boolean;
   };
 
@@ -52,12 +54,22 @@ function PaginationLink({
   isActive,
   size,
   asChild = false,
+  href = "#",
   ...props
 }: PaginationLinkProps) {
-  const Comp = asChild ? Slot.Root : "a";
+  if (asChild) {
+    return (
+      <Slot.Root
+        aria-current={isActive ? "page" : undefined}
+        className={cn(paginationLinkVariants({ isActive, size }), className)}
+        {...(props as React.ComponentPropsWithoutRef<typeof Slot.Root>)}
+      />
+    );
+  }
 
   return (
-    <Comp
+    <Link
+      href={href}
       aria-current={isActive ? "page" : undefined}
       className={cn(paginationLinkVariants({ isActive, size }), className)}
       {...props}
@@ -67,8 +79,9 @@ function PaginationLink({
 
 function PaginationPrevious({
   className,
+  text = "Previous",
   ...props
-}: React.ComponentProps<typeof PaginationLink>) {
+}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (
     <PaginationLink
       aria-label="Go to previous page"
@@ -77,15 +90,16 @@ function PaginationPrevious({
       {...props}
     >
       <ChevronLeft className="size-4" />
-      <span>Previous</span>
+      <span className="hidden sm:block">{text}</span>
     </PaginationLink>
   );
 }
 
 function PaginationNext({
   className,
+  text = "Next",
   ...props
-}: React.ComponentProps<typeof PaginationLink>) {
+}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (
     <PaginationLink
       aria-label="Go to next page"
@@ -93,7 +107,7 @@ function PaginationNext({
       className={cn("gap-1 pr-2.5", className)}
       {...props}
     >
-      <span>Next</span>
+      <span className="hidden sm:block">{text}</span>
       <ChevronRight className="size-4" />
     </PaginationLink>
   );

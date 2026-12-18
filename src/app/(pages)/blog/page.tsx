@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Calendar, Eye, FileText } from "lucide-react";
 import Wrapper from "@/app/Wrapper";
+import BlogPagination from "@/components/Blog/BlogPagination";
 import HeroSection from "@/components/common/HeroSection";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -48,24 +49,59 @@ export const metadata = buildPageMetadata({
   ],
 });
 
-async function getPublicBlogs(): Promise<BlogRecord[]> {
+const BLOGS_PER_PAGE = 15;
+
+type BlogPageProps = {
+  searchParams: Promise<{
+    page?: string;
+  }>;
+};
+
+function parsePositivePage(value?: string) {
+  const parsed = Number.parseInt(value || "", 10);
+  return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+}
+
+async function getPublicBlogs(requestedPage: number): Promise<{
+  posts: BlogRecord[];
+  currentPage: number;
+  totalPages: number;
+}> {
   try {
     await connectToDatabase();
-    const blogs = await BlogModel.find({ isActive: true })
+    const filters = { isActive: true };
+    const totalItems = await BlogModel.countDocuments(filters);
+    const totalPages = Math.max(1, Math.ceil(totalItems / BLOGS_PER_PAGE));
+    const currentPage = Math.min(requestedPage, totalPages);
+    const skip = (currentPage - 1) * BLOGS_PER_PAGE;
+
+    const blogs = await BlogModel.find(filters)
       .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(BLOGS_PER_PAGE)
       .lean();
 
-    return blogs.map((blog) => ({
-      ...blog,
-      _id: blog._id.toString(),
-    })) as BlogRecord[];
+    return {
+      posts: blogs.map((blog) => ({
+        ...blog,
+        _id: blog._id.toString(),
+      })) as BlogRecord[],
+      currentPage,
+      totalPages,
+    };
   } catch {
-    return [];
+    return {
+      posts: [],
+      currentPage: 1,
+      totalPages: 1,
+    };
   }
 }
 
-export default async function BlogPage() {
-  const posts = await getPublicBlogs();
+export default async function BlogPage({ searchParams }: BlogPageProps) {
+  const { page } = await searchParams;
+  const requestedPage = parsePositivePage(page);
+  const { posts, currentPage, totalPages } = await getPublicBlogs(requestedPage);
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", path: "/" },
     { name: "Blog", path: "/blog" },
@@ -171,6 +207,8 @@ export default async function BlogPage() {
                   </article>
                 ))}
               </div>
+
+              <BlogPagination currentPage={currentPage} totalPages={totalPages} />
 
               <div className="mt-10 flex justify-center">
                 <Button
