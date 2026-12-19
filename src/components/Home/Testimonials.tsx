@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { Headphones, Pause, Play, Quote, Star } from "lucide-react";
@@ -13,6 +13,44 @@ import { normalizeImageSrc } from "@/lib/normalize-image-src";
 import type { TestimonialCategory, TestimonialRecord } from "@/types";
 
 const audioBars = [14, 26, 18, 32, 22, 28, 16, 30, 20, 24, 15, 27];
+
+function ExpandableReviewText({ text }: { text: string }) {
+  const textRef = useRef<HTMLParagraphElement | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+
+  useEffect(() => {
+    const checkOverflow = () => {
+      const el = textRef.current;
+      if (!el || expanded) return;
+      setIsOverflowing(el.scrollHeight > el.clientHeight + 1);
+    };
+
+    checkOverflow();
+    window.addEventListener("resize", checkOverflow);
+    return () => window.removeEventListener("resize", checkOverflow);
+  }, [text, expanded]);
+
+  return (
+    <div className="mt-4 flex flex-1 flex-col">
+      <p
+        ref={textRef}
+        className={`text-base leading-8 text-[#0A211F]/78 ${expanded ? "" : "line-clamp-4"}`}
+      >
+        {text}
+      </p>
+      {(isOverflowing || expanded) && (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          className="mt-2 w-fit text-sm font-medium text-[#0A211F] underline underline-offset-4 transition-opacity hover:opacity-75"
+        >
+          {expanded ? "Show less" : "Show more"}
+        </button>
+      )}
+    </div>
+  );
+}
 
 type TestimonialsProps = {
   showCta?: boolean;
@@ -253,9 +291,8 @@ const Testimonials = ({
                             {audioBars.map((barHeight, index) => (
                               <span
                                 key={`${review._id}-${index}`}
-                                className={`w-full origin-bottom rounded-full ${
-                                  isPlaying ? "bg-[#D8F782]" : "bg-[#D8F782]/85"
-                                }`}
+                                className={`w-full origin-bottom rounded-full ${isPlaying ? "bg-[#D8F782]" : "bg-[#D8F782]/85"
+                                  }`}
                                 style={{
                                   height: `${barHeight}px`,
                                   animation: isPlaying
@@ -271,7 +308,7 @@ const Testimonials = ({
                       ) : (
                         <div className="mt-5 flex flex-1 flex-col rounded-[24px] bg-[#EDF6E8] px-5 py-5">
                           <Quote className="h-5 w-5 text-[#0A211F]/40" />
-                          <p className="mt-4 flex-1 text-base leading-8 text-[#0A211F]/78">{review.review}</p>
+                          <ExpandableReviewText text={review.review} />
                         </div>
                       )}
 
@@ -316,4 +353,3 @@ const Testimonials = ({
 };
 
 export default Testimonials;
-
