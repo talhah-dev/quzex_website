@@ -52,9 +52,15 @@ export async function GET(request: NextRequest) {
       metrics: [
         { name: "activeUsers" },
         { name: "screenPageViews" },
-        { name: "eventCount" },
         { name: "sessions" },
       ],
+    });
+
+    const [leadResponse] = await client.runReport({
+      property: `properties/${propertyId}`,
+      dateRanges: [{ startDate, endDate: "today" }],
+      dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: ["generate_lead", "booking_confirmed"] } } },
+      metrics: [{ name: "eventCount" }],
     });
 
     const [dailyResponse] = await client.runReport({
@@ -83,8 +89,8 @@ export async function GET(request: NextRequest) {
     const summaryRow = summaryResponse.rows?.[0]?.metricValues;
     const activeUsers = parseInt(summaryRow?.[0]?.value || "0", 10);
     const pageViews = parseInt(summaryRow?.[1]?.value || "0", 10);
-    const conversions = parseInt(summaryRow?.[2]?.value || "0", 10);
-    const totalSessions = parseInt(summaryRow?.[3]?.value || "0", 10);
+    const conversions = parseInt(leadResponse.rows?.[0]?.metricValues?.[0]?.value || "0", 10);
+    const totalSessions = parseInt(summaryRow?.[2]?.value || "0", 10);
 
     const dailyBars = (dailyResponse.rows || []).map((row) => {
       const dateStr = row.dimensionValues?.[0]?.value || "";

@@ -1,0 +1,11 @@
+path,viewport_width,lcp_ms,cls_sample,overflow_px,ttfb_ms
+/,390,5928,0.018,0,305
+/services,390,876,0.000,0,53
+/services/app-development,390,2012,0.000,0,53
+/work,390,448,0.002,28,53
+/contact,390,548,0.000,0,54
+/,1440,2016,0.000,0,628
+/services,1440,736,0.000,0,53
+/services/app-development,1440,1056,0.000,0,51
+/work,1440,832,0.001,0,52
+/contact,1440,188,0.000,0,51

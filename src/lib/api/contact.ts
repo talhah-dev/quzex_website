@@ -40,9 +40,10 @@ export async function getAdminInquiries() {
     return res.data.data ?? [];
 }
 
-export async function updateInquiryStatus(id: string, status: ContactInquiryStatus) {
+export async function updateInquiryStatus(id: string, status: ContactInquiryStatus, details?: Pick<ContactInquiryRecord, "dealValue" | "currency" | "lossReason">) {
     const res = await axios.patch<CreateContactResponse>(`/api/admin/inquiries/${id}`, {
         status,
+        ...details,
     });
 
     if (!res.data?.success) {

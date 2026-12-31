@@ -40,7 +40,6 @@ export default function DashboardBlogEdit({ id }: Props) {
   const [imageMode, setImageMode] = useState<"upload" | "url">("url");
   const [imageUrl, setImageUrl] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [isActive, setIsActive] = useState(true);
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
   const [canonicalUrl, setCanonicalUrl] = useState("");
@@ -72,7 +71,6 @@ export default function DashboardBlogEdit({ id }: Props) {
       setExcerpt(blog.excerpt);
       setContent(blog.content);
       setImageUrl(blog.image);
-      setIsActive(blog.isActive);
       setMetaTitle(blog.seo?.metaTitle ?? "");
       setMetaDescription(blog.seo?.metaDescription ?? "");
       setCanonicalUrl(blog.seo?.canonicalUrl ?? "");

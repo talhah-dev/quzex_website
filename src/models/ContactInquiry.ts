@@ -1,5 +1,5 @@
 import { Model, Schema, model, models } from "mongoose";
-import type { ContactInquiry } from "@/types";
+import { inquiryStatuses, type ContactInquiry } from "@/types";
 
 const contactInquirySchema = new Schema<ContactInquiry>(
   {
@@ -16,7 +16,7 @@ const contactInquirySchema = new Schema<ContactInquiry>(
     },
     phone: {
       type: String,
-      required: true,
+      default: "",
       trim: true,
     },
     service: {
@@ -29,9 +29,15 @@ const contactInquirySchema = new Schema<ContactInquiry>(
       required: true,
       trim: true,
     },
+    source: String,
+    landingPage: String,
+    requestId: { type: String, unique: true, sparse: true },
+    dealValue: { type: Number, min: 0 },
+    currency: { type: String, enum: ["PKR", "USD"] },
+    lossReason: { type: String, maxlength: 300 },
     status: {
       type: String,
-      enum: ["new", "reviewed"],
+      enum: inquiryStatuses,
       default: "new",
     },
   },

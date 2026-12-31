@@ -1,3 +1,4 @@
+import { serviceCopy } from "@/lib/service-copy";
 import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/dbConnect";
 import ServiceModel from "@/models/Service";
@@ -19,7 +20,7 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       data: services.map((service) => ({
-        ...service,
+        ...serviceCopy(service),
         _id: service._id.toString(),
       })),
     });

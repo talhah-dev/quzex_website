@@ -12,26 +12,10 @@ type StatItem = {
 
 export default function SuccessInNumbers() {
     const stats: StatItem[] = [
-        {
-            value: '300+',
-            label: 'Projects completed across websites, apps, and custom digital solutions.',
-        },
-        {
-            value: '120+',
-            label: 'Happy clients served with a focus on long-term trust and satisfaction.',
-        },
-        {
-            value: '100%',
-            label: 'Clean code, clear communication, reliable delivery.',
-            href: '/portfolio',
-            linkText: 'View selected work',
-        },
-        {
-            value: '99%',
-            label: 'Projects delivered on time with transparent updates at every step.',
-            href: '/contact',
-            linkText: 'Get a quote',
-        },
+        { value: '01', label: 'Choose a website or app that fits how your customers work.', href: '/services', linkText: 'Compare services' },
+        { value: '02', label: 'See how pages, integrations and support affect a project quote.', href: '/pricing', linkText: 'Plan your budget' },
+        { value: '03', label: 'Review examples and tell us which features you need.', href: '/work', linkText: 'View selected work' },
+        { value: '04', label: 'Send your brief to get a project scope, timeline and estimate.', href: '/contact#quote', linkText: 'Get a quote' },
     ]
 
     return (
@@ -39,12 +23,12 @@ export default function SuccessInNumbers() {
             <div className="mx-auto max-w-7xl px-6 py-10 pb-20 md:py-28">
                 <div className="text-center">
                     <p className="text-sm tracking-[0.28em] uppercase text-[#E9F3E6]">
-                        Success in numbers
+                        Working with Quzex
                     </p>
 
                     <h2 className="mt-6 text-balance text-4xl leading-tight text-[#E9F3E6] md:text-6xl">
-                        The best return on{' '}
-                        <span className="font-accent">your investment</span>
+                        Plan your{' '}
+                        <span className="font-accent">next project</span>
                     </h2>
                 </div>
 

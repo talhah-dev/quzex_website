@@ -1,5 +1,10 @@
 import { SITE_CONFIG } from "@/lib/site";
-import { BLOG_POSTS } from "@/lib/blog";
+import { offers } from "@/lib/service-copy";
+import { projects } from "@/lib/projects";
+
+const services = Object.entries(offers).map(([slug, offer]) =>
+  `- [${offer.title}](${SITE_CONFIG.siteUrl}/services/${slug}) — ${offer.description}`
+).join("\n");
 
 export function generate404Markdown(): string {
   return `# 404 - Page Not Found | ${SITE_CONFIG.name}
@@ -28,16 +33,9 @@ export function generateHomeMarkdown(): string {
 ${SITE_CONFIG.name} builds modern business websites, redesigns outdated websites, and delivers digital solutions focused on speed, clarity, and growth.
 
 ## Core Services
-1. **Dynamic Website Development**: Custom web applications built with Next.js, React, Node.js, and MongoDB.
-2. **Static Website Development**: High-speed, secure, and SEO-optimized business websites and landing pages.
-3. **Website Redesign Services**: Transforming outdated websites into modern, high-converting digital platforms.
-4. **Digital Agency & Support**: Ongoing technical support, performance optimization, and brand digital strategy.
+${services}
 
-## Proven Process
-- **1. Requirements (~1-2 days)**: Understand business goals, target audience, and project scope.
-- **2. Design & Build (~4-5 days)**: Create modern UI/UX and build clean, responsive code.
-- **3. Review & Approval (~1 day)**: Interactive client review, feedback implementation, and final check.
-- **4. Launch & Hosting (~1 day)**: Deployment, domain configuration, and launch support.
+Compare [project scopes](${SITE_CONFIG.siteUrl}/pricing), [browse work](${SITE_CONFIG.siteUrl}/work) or [request a quote](${SITE_CONFIG.siteUrl}/contact).
 
 ## Developer & Agent Links
 - [LLMs Index](${SITE_CONFIG.siteUrl}/llms.txt)
@@ -59,10 +57,7 @@ export function generateServicesMarkdown(): string {
 ${SITE_CONFIG.name} provides end-to-end website development and digital solutions tailored for growing businesses and modern brands.
 
 ## Service Offerings
-- **Dynamic Website Development**: Custom web apps, database integration, user dashboards, and dynamic content management.
-- **Static Website Development**: Ultra-fast landing pages, portfolio sites, and corporate brochure websites.
-- **Website Redesign**: Modernizing legacy sites with improved UX, speed, mobile responsiveness, and conversion rate optimization.
-- **Maintenance & Support**: Post-launch technical monitoring, bug fixes, updates, and performance tuning.
+${services}
 
 ## How to Work with Us
 - Submit project requirements via our [Contact Form](${SITE_CONFIG.siteUrl}/contact) or API (\`POST /api/users/contact\`).
@@ -75,29 +70,19 @@ export function generateWorkMarkdown(): string {
 
 Explore featured website development projects delivered by ${SITE_CONFIG.name}.
 
-## Featured Project Categories
-- **Development**: High-performance full-stack web applications and custom systems.
-- **Designing**: Sleek UI/UX designs and modern digital brand identities.
-- **AI & Automation**: Web builds incorporating AI-driven workflows and smart integrations.
-- **Marketing & SEO**: SEO-ready business sites optimized for discovery and conversion.
+## Project examples
+${projects.map(p => `- [${p.heading}](${SITE_CONFIG.siteUrl}/work/${p.slug})`).join("\n")}
 
 View all projects at [Quzex Portfolio](${SITE_CONFIG.siteUrl}/work).
 `;
 }
 
 export function generateBlogMarkdown(): string {
-  const postsMarkdown = BLOG_POSTS.map(
-    (post) => `### [${post.title}](${SITE_CONFIG.siteUrl}/blog/${post.slug})
-Category: ${post.category}
-${post.excerpt}
-`
-  ).join("\n");
-
   return `# Quzex Blog & Articles
 
 Insights about website planning, design decisions, development processes, and practical strategy for businesses.
 
-${postsMarkdown}
+Current articles are available through [the blog API](${SITE_CONFIG.siteUrl}/api/v1/blogs).
 
 Visit [Quzex Blog](${SITE_CONFIG.siteUrl}/blog) for complete articles.
 `;
@@ -121,7 +106,6 @@ Start your website project with ${SITE_CONFIG.name}.
   "email": "your.email@example.com",
   "phone": "+1234567890",
   "service": "Website Development",
-  "budget": "$1,000 - $3,000",
   "message": "Details about your website project..."
 }
 \`\`\`

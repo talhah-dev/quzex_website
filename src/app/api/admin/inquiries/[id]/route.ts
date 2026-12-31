@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/dbConnect";
 import ContactInquiryModel from "@/models/ContactInquiry";
-import type { ContactInquiryStatus } from "@/types";
+import { inquiryStatuses, type ContactInquiryStatus } from "@/types";
 
 type RouteContext = {
   params: Promise<{
@@ -21,6 +21,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     const id = await getInquiryId(context);
     const body = (await request.json()) as {
       status?: ContactInquiryStatus;
+      dealValue?: number;
+      currency?: "PKR" | "USD";
+      lossReason?: string;
     };
 
     if (!id || !body.status) {
@@ -33,7 +36,10 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       );
     }
 
-    if (!["new", "reviewed"].includes(body.status)) {
+    if (!inquiryStatuses.includes(body.status) ||
+        (body.dealValue != null && (!Number.isFinite(body.dealValue) || body.dealValue < 0)) ||
+        (body.currency != null && !["USD", "PKR"].includes(body.currency)) ||
+        (body.lossReason != null && (typeof body.lossReason !== "string" || body.lossReason.length > 300))) {
       return NextResponse.json(
         {
           success: false,
@@ -47,7 +53,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     const inquiry = await ContactInquiryModel.findByIdAndUpdate(
       id,
-      { status: body.status },
+      { status: body.status, dealValue: body.dealValue, currency: body.currency, lossReason: body.lossReason },
       { returnDocument: "after", runValidators: true }
     );
 

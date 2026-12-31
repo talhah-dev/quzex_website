@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_CONFIG, SITE_LINKS } from "@/lib/site";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,7 +10,6 @@ import { FaFacebookF, FaInstagram, FaLinkedinIn, FaTiktok, FaWhatsapp, FaXTwitte
 import { Plus, X } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { getPublicSettings } from "@/lib/api/settings";
-import { SITE_CONFIG } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 type FooterData = {
@@ -27,6 +27,7 @@ const footerSections: FooterData[] = [
             { title: "Home", href: "/" },
             { title: "About", href: "/about" },
             { title: "Services", href: "/services" },
+            { title: "Pricing", href: "/pricing" },
             { title: "Blog", href: "/blog" },
             { title: "Our Work", href: "/work" },
             { title: "Contact", href: "/contact" },
@@ -35,10 +36,10 @@ const footerSections: FooterData[] = [
     {
         title: "Services",
         links: [
-            { title: "Website Development", href: "/services" },
-            { title: "Website Redesign", href: "/services" },
-            { title: "Full Stack Development", href: "/services" },
-            { title: "API Integration", href: "/services" },
+            { title: "Business Websites", href: "/services/static-html-website" },
+            { title: "Editable Websites", href: "/services/dynamic-website-development" },
+            { title: "Full Stack Development", href: "/services/full-stack-website-development" },
+            { title: "App Development", href: "/services/app-development" },
         ],
     },
 ];
@@ -50,12 +51,12 @@ const Footer = () => {
         queryKey: ["public-settings"],
         queryFn: getPublicSettings,
     });
-    const emailHref = settings?.email ? `mailto:${settings.email}` : "#";
+    const emailHref = settings?.email ? `mailto:${settings.email}` : SITE_LINKS.mailto;
     const phoneHref = settings?.phoneE164
         ? `tel:${settings.phoneE164}`
         : settings?.phone
             ? `tel:${settings.phone}`
-            : "#";
+            : SITE_LINKS.tel;
 
     const isActiveRoute = (href: string) => {
         if (href === "/") return pathname === "/";
@@ -64,14 +65,14 @@ const Footer = () => {
 
     const iconClass = "text-[#E9F3E6]/85 transition-colors hover:text-[#E9F3E6]";
     const allSocialIcons = [
-        { href: settings?.instagram || "#", icon: <FaInstagram size={20} />, label: "Instagram" },
-        { href: settings?.linkedin || "#", icon: <FaLinkedinIn size={20} />, label: "LinkedIn" },
-        { href: settings?.whatsapp || "#", icon: <FaWhatsapp size={20} />, label: "WhatsApp" },
-        { href: settings?.facebook || "#", icon: <FaFacebookF size={18} />, label: "Facebook" },
-        { href: settings?.youtube || "#", icon: <FaYoutube size={20} />, label: "YouTube" },
+        { href: settings?.instagram || SITE_LINKS.instagram, icon: <FaInstagram size={20} />, label: "Instagram" },
+        { href: settings?.linkedin || SITE_LINKS.linkedin, icon: <FaLinkedinIn size={20} />, label: "LinkedIn" },
+        { href: settings?.whatsapp || SITE_LINKS.whatsapp, icon: <FaWhatsapp size={20} />, label: "WhatsApp" },
+        { href: settings?.facebook || SITE_LINKS.facebook, icon: <FaFacebookF size={18} />, label: "Facebook" },
+        { href: settings?.youtube || SITE_LINKS.youtube, icon: <FaYoutube size={20} />, label: "YouTube" },
         { href: settings?.tiktok || "#", icon: <FaTiktok size={18} />, label: "TikTok" },
         { href: settings?.x || "#", icon: <FaXTwitter size={18} />, label: "X (Twitter)" },
-    ];
+    ].filter(item => item.href !== "#");
     const visibleIcons = showAllSocials ? allSocialIcons : allSocialIcons.slice(0, 4);
     const hiddenCount = allSocialIcons.length - 4;
 
@@ -179,7 +180,7 @@ const Footer = () => {
                                             href={emailHref}
                                             className="text-base font-normal text-[#E9F3E6]/85 transition-colors hover:text-[#D8F782]"
                                         >
-                                            {settings?.email || ""}
+                                            {settings?.email || SITE_CONFIG.email}
                                         </a>
                                     </li>
                                     <li>
@@ -187,7 +188,7 @@ const Footer = () => {
                                             href={phoneHref}
                                             className="text-base font-normal text-[#E9F3E6]/85 transition-colors hover:text-[#D8F782]"
                                         >
-                                            {settings?.phone || ""}
+                                            {settings?.phone || SITE_CONFIG.phone}
                                         </a>
                                     </li>
                                     <li>

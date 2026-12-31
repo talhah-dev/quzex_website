@@ -15,7 +15,7 @@ export type PresetType =
     | 'rotate'
     | 'swing';
 
-type IntrinsicTag = Extract<keyof JSX.IntrinsicElements, string>;
+type IntrinsicTag = Extract<keyof JSX.IntrinsicElements, keyof typeof motion>;
 
 export type AnimatedGroupProps = {
     children: ReactNode;
@@ -98,8 +98,8 @@ const presetVariants: Record<PresetType, Variants> = {
 };
 
 const addDefaultVariants = (variants: Variants) => ({
-    hidden: { ...defaultItemVariants.hidden, ...(variants as any).hidden },
-    visible: { ...defaultItemVariants.visible, ...(variants as any).visible },
+    hidden: { ...defaultItemVariants.hidden, ...variants.hidden },
+    visible: { ...defaultItemVariants.visible, ...variants.visible },
 });
 
 function AnimatedGroup({
@@ -118,8 +118,8 @@ function AnimatedGroup({
     const containerVariants = variants?.container || selectedVariants.container;
     const itemVariants = variants?.item || selectedVariants.item;
 
-    const MotionComponent = React.useMemo(() => motion.create(as), [as]);
-    const MotionChild = React.useMemo(() => motion.create(asChild), [asChild]);
+    const MotionComponent = motion[as] as typeof motion.div;
+    const MotionChild = motion[asChild] as typeof motion.div;
 
     return (
         <MotionComponent

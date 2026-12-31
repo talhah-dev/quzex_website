@@ -1,4 +1,4 @@
-import { buildBreadcrumbSchema, buildPageMetadata, buildServicePageSchema, stringifyJsonLd } from "@/lib/seo";
+import { buildBreadcrumbSchema, buildPageMetadata, stringifyJsonLd } from "@/lib/seo";
 import Wrapper from "@/app/Wrapper";
 import HeroSection from "@/components/common/HeroSection";
 import CTA from "@/components/Global/CTA";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata = buildPageMetadata({
   title: "Web Development Services in Pakistan | Quzex",
   description:
-    "Explore Quzex web development services in Pakistan — custom websites, Next.js applications, website redesigns, API integrations, AI solutions, and social media management for businesses in Karachi, Lahore, and beyond.",
+    "Compare business websites, editable sites, full-stack platforms and mobile apps from Quzex in Pakistan. Review scope, delivery and pricing.",
   path: "/services",
   keywords: [
     "web development services Pakistan",
@@ -37,15 +37,11 @@ export default function ServicesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(breadcrumbSchema) }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: stringifyJsonLd(buildServicePageSchema()) }}
-      />
       <HeroSection
         heading="Web Development & Design Services"
-        paragraph="We provide professional web development, website redesign, and complete website builds from scratch. Every service is focused on quality, performance, and a final result that matches your business requirements."
+        paragraph="Compare a business website, an editable site, a web platform and a mobile app. Choose the service that fits what your customers need to do."
         primaryButtonLabel="View Portfolio"
-        primaryButtonHref="/portfolio"
+        primaryButtonHref="/work"
         secondaryButtonLabel="Contact Us"
         secondaryButtonHref="/contact"
       />

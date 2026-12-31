@@ -72,9 +72,9 @@ export default function DashboardAnalyticsPanel() {
       icon: BarChart3,
     },
     {
-      label: "Conversions",
+      label: "Forms and bookings",
       value: isLoading ? "..." : conversions.toLocaleString(),
-      detail: "Goal events completed",
+      detail: "Successful forms and confirmed calls",
       icon: MousePointerClick,
     },
   ];

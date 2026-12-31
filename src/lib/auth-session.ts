@@ -9,7 +9,9 @@ type AdminSessionPayload = {
 };
 
 function getSessionSecret() {
-  return process.env.AUTH_SECRET || "quzex-dev-secret-change-me";
+  const secret = process.env.AUTH_SECRET || process.env.CRON_SECRET;
+  if (!secret) throw new Error("Configure AUTH_SECRET before using the dashboard.");
+  return secret;
 }
 
 function base64UrlEncode(value: string) {

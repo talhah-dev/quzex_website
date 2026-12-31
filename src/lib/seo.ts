@@ -29,6 +29,8 @@ export function buildPageMetadata({
   publishedTime,
   modifiedTime,
 }: BuildPageMetadataOptions): Metadata {
+  title = title.replace(/(?:\s*\|\s*Quzex)+$/i, "").trim();
+  if (!/\bQuzex\b/i.test(title)) title += " | Quzex";
   const canonical = path === "/" ? SITE_CONFIG.siteUrl : `${SITE_CONFIG.siteUrl}${path}`;
   const absoluteImage = image.startsWith("http") ? image : `${SITE_CONFIG.siteUrl}${image.startsWith("/") ? image : `/${image}`}`;
 
@@ -228,11 +230,9 @@ export function buildArticleSchema({
     },
     inLanguage: "en",
     author: {
-      "@type": "Person",
-      "@id": `${SITE_CONFIG.siteUrl}/#founder`,
-      name: SITE_CONFIG.ownerName,
-      jobTitle: "Founder & Lead Engineer",
-      url: `${SITE_CONFIG.siteUrl}/about`,
+      "@type": "Organization",
+      "@id": `${SITE_CONFIG.siteUrl}/#organization`,
+      name: "Quzex",
     },
     publisher: {
       "@id": `${SITE_CONFIG.siteUrl}/#organization`,
@@ -248,24 +248,6 @@ export function buildArticleSchema({
     speakable: {
       "@type": "SpeakableSpecification",
       cssSelector: ["h1", ".blog-content p:first-of-type"],
-    },
-  };
-}
-
-export function buildAggregateRatingSchema() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": `${SITE_CONFIG.siteUrl}/#organization`,
-    name: "Quzex",
-    url: SITE_CONFIG.siteUrl,
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "5",
-      bestRating: "5",
-      worstRating: "1",
-      ratingCount: "20",
-      reviewCount: "20",
     },
   };
 }
@@ -349,30 +331,7 @@ export function buildFaqSchema(faqs: Array<{ question: string; answer: string }>
   };
 }
 
-export function buildServicePageSchema() {
-  const services = [
-    {
-      name: "Custom Website Development",
-      description:
-        "We build fast, modern websites from scratch using Next.js and React — tailored to your business goals and optimised for performance.",
-    },
-    {
-      name: "Website Redesign",
-      description:
-        "We redesign outdated websites to improve visual design, user experience, performance, and conversion rates.",
-    },
-    {
-      name: "AI Integration",
-      description:
-        "We integrate AI tools — including chatbots, content generation, and automation — into websites and business workflows.",
-    },
-    {
-      name: "Social Media Management",
-      description:
-        "We manage and grow social media presence for businesses through strategic content creation and consistent posting.",
-    },
-  ];
-
+export function buildServicePageSchema(services: Array<{ title: string; slug: string; description: string }>) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -383,7 +342,8 @@ export function buildServicePageSchema() {
       position: i + 1,
       item: {
         "@type": "Service",
-        name: s.name,
+        name: s.title,
+        url: `${SITE_CONFIG.siteUrl}/services/${s.slug}`,
         description: s.description,
         provider: {
           "@id": `${SITE_CONFIG.siteUrl}/#organization`,
@@ -394,5 +354,5 @@ export function buildServicePageSchema() {
 }
 
 export function stringifyJsonLd(value: unknown) {
-  return JSON.stringify(value);
+  return JSON.stringify(value).replace(/</g, "\\u003c");
 }

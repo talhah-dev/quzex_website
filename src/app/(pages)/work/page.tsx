@@ -1,3 +1,4 @@
+import { getWorkPage } from "@/lib/server/portfolio";
 import { buildBreadcrumbSchema, buildPageMetadata, stringifyJsonLd } from "@/lib/seo";
 import Wrapper from "@/app/Wrapper";
 import WorkHeroSection from "@/components/Work/WorkHeroSection";
@@ -32,6 +33,8 @@ type WorkPageProps = {
 export default async function WorkPage({ searchParams }: WorkPageProps) {
   const { category, page, search } = await searchParams;
   const selectedPage = Number.parseInt(page || "1", 10);
+  const currentPage = Number.isSafeInteger(selectedPage) && selectedPage > 0 ? selectedPage : 1;
+  const initialData = await getWorkPage(currentPage, category, search).catch(() => undefined);
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", path: "/" },
     { name: "Work", path: "/work" },
@@ -46,7 +49,8 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
       <WorkHeroSection />
       <WorkPortfolioSection
         selectedCategory={category}
-        selectedPage={Number.isFinite(selectedPage) && selectedPage > 0 ? selectedPage : 1}
+        selectedPage={currentPage}
+        initialData={initialData}
         selectedSearch={search || ""}
       />
     </Wrapper>

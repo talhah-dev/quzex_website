@@ -1,3 +1,4 @@
+import { isPreview, serviceCopy } from "@/lib/service-copy";
 import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/dbConnect";
 import ServiceModel from "@/models/Service";
@@ -33,7 +34,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     return NextResponse.json({
       success: true,
       data: {
-        ...service.toObject(),
+        ...serviceCopy(service.toObject()),
         _id: service._id.toString(),
       },
     });
@@ -69,11 +70,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     const pricingHeading = String(body.pricingHeading || "").trim();
     const pricingDescription = String(body.pricingDescription || "").trim();
 
-    if (!slug || !title || !image || !category || !duration || !description) {
+    if (!slug || !title || !image || !category || !duration || !description || isPreview(title) || isPreview(description) || isPreview(longDescription) || isPreview(pricingDescription) ||
+        (Array.isArray(body.pricingPlans) && body.pricingPlans.some((plan: { description?: string }) => isPreview(plan?.description)))) {
       return NextResponse.json(
         {
           success: false,
-          message: "Slug, title, image, category, duration, and description are required.",
+          message: "Slug, title, image, category, duration, and a finished description are required. Remove any preview text.",
         },
         { status: 400 }
       );

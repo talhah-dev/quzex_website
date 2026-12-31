@@ -1,4 +1,5 @@
-export type ContactInquiryStatus = "new" | "reviewed";
+export const inquiryStatuses = ["new", "reviewed", "qualified", "quoted", "won", "lost"] as const;
+export type ContactInquiryStatus = (typeof inquiryStatuses)[number];
 
 export type ContactInquiry = {
   name: string;
@@ -6,6 +7,12 @@ export type ContactInquiry = {
   phone: string;
   service: string;
   message: string;
+  source?: string;
+  landingPage?: string;
+  requestId?: string;
+  dealValue?: number;
+  currency?: "PKR" | "USD";
+  lossReason?: string;
   status?: ContactInquiryStatus;
   createdAt?: Date;
   updatedAt?: Date;
@@ -13,7 +20,7 @@ export type ContactInquiry = {
 
 export type CreateContactInquiryPayload = Pick<
   ContactInquiry,
-  "name" | "email" | "phone" | "service" | "message"
+  "name" | "email" | "phone" | "service" | "message" | "source" | "landingPage" | "requestId"
 >;
 
 export type ContactInquiryRecord = ContactInquiry & {

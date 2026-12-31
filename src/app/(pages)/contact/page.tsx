@@ -21,7 +21,8 @@ export const metadata = buildPageMetadata({
   ],
 });
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ service?: string }> }) {
+  const { service } = await searchParams;
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", path: "/" },
     { name: "Contact", path: "/contact" },
@@ -36,13 +37,13 @@ export default function ContactPage() {
       <HeroSection
         heading="Let's discuss your website project"
         paragraph="Share your requirements and we will help you plan, design, and build a high-quality website that fits your goals."
-        primaryButtonLabel="View Services"
-        primaryButtonHref="/services"
+        primaryButtonLabel="Request a project quote"
+        primaryButtonHref="#quote"
         secondaryButtonLabel="View Portfolio"
-        secondaryButtonHref="/portfolio"
+        secondaryButtonHref="/work"
       />
       <div className="bg-[#f7f9f2]">
-        <ContactFormSection />
+        <ContactFormSection key={service} initialService={service} />
       </div>
     </Wrapper>
   );

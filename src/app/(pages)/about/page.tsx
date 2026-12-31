@@ -44,7 +44,7 @@ export default async function AboutPage() {
         heading="Our Web Development Agency Team and Story"
         paragraph="Quzex blends strategy, design, and development to create fast, reliable digital experiences that help brands grow with confidence."
         primaryButtonLabel="View Portfolio"
-        primaryButtonHref="/portfolio"
+        primaryButtonHref="/work"
         secondaryButtonLabel="Contact Us"
         secondaryButtonHref="/contact"
       />

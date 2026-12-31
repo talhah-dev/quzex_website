@@ -1,4 +1,4 @@
-import { buildAggregateRatingSchema, buildBreadcrumbSchema, buildPageMetadata, stringifyJsonLd } from "@/lib/seo";
+import { buildBreadcrumbSchema, buildPageMetadata, stringifyJsonLd } from "@/lib/seo";
 import Wrapper from "@/app/Wrapper";
 import HeroSection from "@/components/common/HeroSection";
 import Testimonials from "@/components/Home/Testimonials";
@@ -7,7 +7,7 @@ import { getTestimonialsServer } from "@/lib/server/testimonials";
 export const metadata = buildPageMetadata({
   title: "Client Reviews & Ratings | Quzex Web Development Pakistan",
   description:
-    "Read verified client reviews and feedback from businesses in Pakistan and worldwide on Quzex website development, redesign, AI solutions, and digital projects.",
+    "Read client reviews and feedback from businesses in Pakistan and worldwide on Quzex website development, redesign, AI solutions, and digital projects.",
   path: "/reviews",
   keywords: [
     "quzex reviews",
@@ -33,10 +33,6 @@ export default async function ReviewsPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(breadcrumbSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: stringifyJsonLd(buildAggregateRatingSchema()) }}
       />
       <HeroSection
         heading="Client Reviews From Different Markets"

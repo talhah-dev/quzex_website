@@ -89,14 +89,15 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     await connectToDatabase();
 
-    // If slug changed, check for conflict with another post
-    const existing = await BlogModel.findOne({ slug, _id: { $ne: id } });
+    const existing = await BlogModel.findOne({ _id: { $ne: id }, $or: [
+      { slug }, { title }, { "seo.metaTitle": seo?.metaTitle || title },
+    ] }).collation({ locale: "en", strength: 2 });
 
     if (existing) {
       return NextResponse.json(
         {
           success: false,
-          message: "A blog post with this slug already exists.",
+          message: "Another article already uses this title or URL. Edit the original or choose a distinct topic.",
         },
         { status: 409 }
       );

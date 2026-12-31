@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { Layers3, MonitorSmartphone, Paintbrush, Rocket } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { AnimatedButton } from "../ui/AnimatedButton";
 
 const services = [

@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { Code2, Compass, PenTool, Rocket } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 const steps = [
   {

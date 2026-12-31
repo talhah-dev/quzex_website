@@ -18,6 +18,11 @@ const blogSeoSchema = new Schema(
 
 const blogSchema = new Schema<Blog>(
   {
+    sourceUrl: { type: String, unique: true, sparse: true },
+    sourceTitle: String,
+    serviceSlug: String,
+    generationDay: { type: String, unique: true, sparse: true },
+    generatedTitle: { type: String, unique: true, sparse: true },
     title: {
       type: String,
       required: true,

@@ -25,7 +25,7 @@ export default function PortfolioSection({ selectedCategory = "", initialCards }
             homeVisibleCount: initialCards.filter((c) => c.showOnHome).length,
             pagination: {
                 page: 1,
-                limit: 10000,
+                limit: 16,
                 totalItems: initialCards.length,
                 totalPages: 1,
                 hasNextPage: false,
@@ -36,8 +36,9 @@ export default function PortfolioSection({ selectedCategory = "", initialCards }
 
     const { data, isLoading, isError } = useQuery({
         queryKey: ["portfolio-cards", "home"],
-        queryFn: () => getPortfolioCards(undefined, { page: 1, limit: 10000 }),
+        queryFn: () => getPortfolioCards(undefined, { page: 1, limit: 16 }),
         initialData,
+        enabled: !initialData,
     });
     const portfolioCards = useMemo(() => data?.items ?? [], [data]);
     const homePortfolioCards = useMemo(
@@ -77,8 +78,8 @@ export default function PortfolioSection({ selectedCategory = "", initialCards }
                         </Badge>
 
                         <h2 className="max-w-3xl text-3xl leading-tight text-[#f7f9f2] sm:text-5xl">
-                            Let&apos;s have a look at our Categorized Projects that{" "}
-                            <span className="font-accent">Stands Out</span>
+                            Explore our{" "}
+                            <span className="font-accent">recent work</span>
                         </h2>
                     </div>
 

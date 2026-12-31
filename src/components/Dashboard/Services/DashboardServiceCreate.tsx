@@ -38,13 +38,11 @@ const serviceCategories = [
 
 export default function DashboardServiceCreate() {
   const router = useRouter();
-  const [title, setTitle] = useState("New service preview title");
+  const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
   const [priority, setPriority] = useState("1");
   const [duration, setDuration] = useState("");
-  const [description, setDescription] = useState(
-    "A short service description will appear here while you prepare the new entry."
-  );
+  const [description, setDescription] = useState("");
   const [longDescription, setLongDescription] = useState("");
   const [highlights, setHighlights] = useState("");
   const [pricingHeading, setPricingHeading] = useState("");

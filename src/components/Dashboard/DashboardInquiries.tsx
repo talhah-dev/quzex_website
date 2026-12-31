@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, Mail, MessageCircle } from "lucide-react";
+import { inquiryStatuses, type ContactInquiryStatus, type ContactInquiryRecord } from "@/types";
+import { Mail, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { getAdminInquiries, updateInquiryStatus } from "@/lib/api/contact";
@@ -47,11 +48,13 @@ export default function DashboardInquiries() {
   const { data: inquiries = [], isLoading, isError } = useQuery({
     queryKey: ["admin-inquiries"],
     queryFn: getAdminInquiries,
+    refetchInterval: 60000,
   });
-  const { mutate: markAsRead, isPending: isUpdatingStatus } = useMutation({
-    mutationFn: (id: string) => updateInquiryStatus(id, "reviewed"),
+  const { mutate: saveInquiry, isPending: isUpdatingStatus } = useMutation({
+    mutationFn: ({ id, status, details }: { id: string; status: ContactInquiryStatus; details: Pick<ContactInquiryRecord, "dealValue" | "currency" | "lossReason"> }) =>
+      updateInquiryStatus(id, status, details),
     onSuccess: (data) => {
-      toast.success(data.message || "Inquiry marked as reviewed.");
+      toast.success(data.message || "Inquiry updated.");
       queryClient.invalidateQueries({ queryKey: ["admin-inquiries"] });
     },
     onError: (error: Error) => {
@@ -123,7 +126,6 @@ export default function DashboardInquiries() {
           <div className="grid gap-4">
             {inquiries.map((inquiry, index) => {
               const status = formatStatus(inquiry.status);
-              const isReviewed = status === "Reviewed";
 
               return (
                 <article
@@ -172,29 +174,33 @@ export default function DashboardInquiries() {
                         <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#0A211F]/40">
                           Phone
                         </p>
-                        <p className="mt-1 font-medium text-[#0A211F]">{inquiry.phone}</p>
+                        <p className="mt-1 font-medium text-[#0A211F]">{inquiry.phone || "Not supplied"}</p>
                       </div>
 
                       <div className="flex flex-wrap gap-2 border-t border-[#0A211F]/10 pt-3">
-                        <button
-                          type="button"
-                          disabled={isReviewed || isUpdatingStatus}
-                          onClick={() => {
-                            if (!isReviewed) {
-                              markAsRead(inquiry._id);
-                            }
-                          }}
-                          className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
-                            isReviewed
-                              ? "border border-[#0A211F]/10 bg-white text-[#0A211F]/62"
-                              : "border border-[#0A211F]/10 bg-[#EDF6E8] text-[#0A211F] hover:bg-[#DDEED5]"
-                          }`}
-                        >
-                          <Eye className="size-3.5" />
-                          <span>
-                            {isReviewed ? "Reviewed" : isUpdatingStatus ? "Updating..." : "Read"}
-                          </span>
-                        </button>
+                        <form className="grid w-full gap-2 text-sm" onSubmit={(event) => {
+                          event.preventDefault();
+                          const data = new FormData(event.currentTarget);
+                          saveInquiry({
+                            id: inquiry._id, status: data.get("status") as ContactInquiryStatus,
+                            details: {
+                              currency: data.get("currency") as "USD" | "PKR",
+                              dealValue: data.get("value") ? Number(data.get("value")) : undefined,
+                              lossReason: String(data.get("reason") || ""),
+                            },
+                          });
+                        }}>
+                          <p>{inquiry.source || "Unknown source"} {inquiry.landingPage}</p>
+                          <select aria-label="Lead status" name="status" defaultValue={inquiry.status}>
+                            {inquiryStatuses.map(stage => <option key={stage} value={stage}>{formatStatus(stage)}</option>)}
+                          </select>
+                          <div className="flex gap-2">
+                            <input className="min-w-0 w-full" name="value" aria-label="Deal value" placeholder="Deal value" type="number" min="0" step="0.01" defaultValue={inquiry.dealValue} />
+                            <select name="currency" aria-label="Currency" defaultValue={inquiry.currency || "PKR"}><option>PKR</option><option>USD</option></select>
+                          </div>
+                          <input name="reason" aria-label="Loss reason" maxLength={300} placeholder="Loss reason" defaultValue={inquiry.lossReason} />
+                          <button disabled={isUpdatingStatus} className="rounded-lg bg-[#D8F782] p-2">Save inquiry</button>
+                        </form>
                         <a
                           href={getEmailLink(inquiry.name, inquiry.email, inquiry.service)}
                           className="inline-flex items-center gap-2 rounded-lg border border-[#0A211F]/10 bg-white px-3 py-2 text-xs font-medium text-[#0A211F] transition-colors hover:bg-[#EDF6E8]"
@@ -202,7 +208,7 @@ export default function DashboardInquiries() {
                           <Mail className="size-3.5" />
                           <span>Email</span>
                         </a>
-                        <a
+                        {inquiry.phone && <a
                           href={getWhatsAppLink(inquiry.name, inquiry.phone)}
                           target="_blank"
                           rel="noreferrer"
@@ -210,7 +216,7 @@ export default function DashboardInquiries() {
                         >
                           <MessageCircle className="size-3.5" />
                           <span>WhatsApp</span>
-                        </a>
+                        </a>}
                         <DeleteInquiryDialog
                           inquiryId={inquiry._id}
                           inquiryName={inquiry.name}

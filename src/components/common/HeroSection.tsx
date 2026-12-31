@@ -1,7 +1,5 @@
 "use client";
 
-import { Variants } from "framer-motion";
-import { AnimatedGroup } from "@/components/ui/animated-group";
 import { AnimatedButton } from "@/components/ui/AnimatedButton";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -13,18 +11,6 @@ type HeroSectionProps = {
   primaryButtonHref: string;
   secondaryButtonLabel: string;
   secondaryButtonHref: string;
-};
-
-const transitionVariants: { item: Variants } = {
-  item: {
-    hidden: { opacity: 0, filter: "blur(12px)", y: 12 },
-    visible: {
-      opacity: 1,
-      filter: "blur(0px)",
-      y: 0,
-      transition: { type: "spring", bounce: 0.3, duration: 1.5 },
-    },
-  },
 };
 
 export default function HeroSection({
@@ -60,14 +46,7 @@ export default function HeroSection({
               {paragraph}
             </p>
 
-            <AnimatedGroup
-              variants={{
-                container: {
-                  visible: { transition: { staggerChildren: 0.05, delayChildren: 0.5 } },
-                },
-                ...transitionVariants,
-              }}
-              className="mx-auto mt-12 flex w-full max-w-4xl flex-col items-center justify-center gap-7 sm:flex-row"
+            <div className="mx-auto mt-12 flex w-full max-w-4xl flex-col items-center justify-center gap-7 sm:flex-row"
             >
               <AnimatedButton href={primaryButtonHref} color="light">
                 {primaryButtonLabel}
@@ -75,7 +54,7 @@ export default function HeroSection({
               <Link href={secondaryButtonHref} className="flex hover:text-[#d1f274] transition-all duration-500 items-center gap-2">
                 {secondaryButtonLabel} <ArrowRight size={18} />
               </Link>
-            </AnimatedGroup>
+            </div>
           </div>
         </div>
       </div>

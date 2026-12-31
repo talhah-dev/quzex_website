@@ -51,9 +51,9 @@ export default function DashboardBlogs() {
       }
 
       await loadBlogs();
-      alert(`✨ Success! Generated blog post: "${data.data?.title}"`);
-    } catch (err: any) {
-      alert(err.message || "Something went wrong while generating the blog post.");
+      alert(data.message);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Unable to generate a post.");
     } finally {
       setIsGenerating(false);
     }
@@ -77,7 +77,7 @@ export default function DashboardBlogs() {
   }
 
   const categoriesCount = new Set(blogs.map((post) => post.category)).size;
-  const activeCount = blogs.filter((post) => post.isActive).length;
+  const activeCount = blogs.filter((post) => post.isActive && !post.consolidatedInto).length;
 
   return (
     <div className="grid gap-6">
@@ -96,7 +96,7 @@ export default function DashboardBlogs() {
                   Blog dashboard
                 </h1>
                 <p className="max-w-3xl text-sm leading-relaxed text-[#0A211F]/68 sm:text-base">
-                  Manage all your blog posts from one place. Create, edit, and delete posts — changes reflect immediately on the public blog page.
+                  The daily publisher checks recent sources and skips unsuitable or repeated topics. Older articles marked as redirects remain available here for editing.
                 </p>
               </div>
             </div>
@@ -116,7 +116,7 @@ export default function DashboardBlogs() {
                 ) : (
                   <>
                     <Sparkles className="size-4 text-[#0A211F]" />
-                    <span>Generate Post with AI</span>
+                    <span>Publish from recent news</span>
                   </>
                 )}
               </Button>
@@ -249,6 +249,7 @@ export default function DashboardBlogs() {
                   <div className="space-y-1.5">
                     <span className="block text-xs font-mono text-[#0A211F]/50 truncate">
                       /blog/{post.slug}
+                      {post.consolidatedInto && <span className="block text-amber-900">Redirects to /blog/{post.consolidatedInto}</span>}
                     </span>
                     <h3 className="line-clamp-2 text-lg font-semibold text-[#0A211F]">
                       {post.title}

@@ -1,5 +1,6 @@
 "use client";
 
+import { projects } from "@/lib/projects";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
@@ -12,12 +13,14 @@ import WorkPortfolioSkeleton from "@/components/Work/WorkPortfolioSkeleton";
 import WorkPagination from "@/components/Work/WorkPagination";
 
 type WorkPortfolioSectionProps = {
+  initialData?: Awaited<ReturnType<typeof getPortfolioCards>>;
   selectedCategory?: string;
   selectedPage?: number;
   selectedSearch?: string;
 };
 
 export default function WorkPortfolioSection({
+  initialData,
   selectedCategory = "",
   selectedPage = 1,
   selectedSearch = "",
@@ -72,6 +75,8 @@ export default function WorkPortfolioSection({
   }, [activeCategory, pathname, query, router, selectedSearch]);
 
   const { data, isLoading, isError } = useQuery({
+    initialData,
+    staleTime: 60000,
     queryKey: ["portfolio-cards", activeCategory, currentPage, selectedSearch],
     queryFn: () =>
       getPortfolioCards(activeCategory === "All" ? undefined : activeCategory, {
@@ -121,6 +126,7 @@ export default function WorkPortfolioSection({
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
+                aria-label="Search projects"
                 placeholder="Search projects"
                 className="h-12 w-full rounded-full border border-[#0A211F]/12 bg-white pl-11 pr-4 text-sm text-[#0A211F] outline-none transition-colors placeholder:text-[#0A211F]/40 focus:border-[#0A211F]/25"
               />
@@ -172,7 +178,7 @@ export default function WorkPortfolioSection({
                         src={item.image}
                         alt={item.title}
                         fill
-                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                        sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"
                         className="object-cover object-top transition-[object-position] duration-[5000ms] ease-linear group-hover:object-bottom"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A211F]/10 via-transparent to-transparent" />
@@ -216,7 +222,7 @@ export default function WorkPortfolioSection({
                         src={item.image}
                         alt={item.title}
                         fill
-                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                        sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"
                         className="object-cover object-top"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A211F]/10 via-transparent to-transparent" />
@@ -250,6 +256,9 @@ export default function WorkPortfolioSection({
                     </div>
                   </div>
                 )}
+                {projects.filter(project => project.title === item.title).map(project => (
+                  <Link key={project.slug} className="block p-2 font-medium underline underline-offset-4" href={"/work/" + project.slug}>Read the case study</Link>
+                ))}
               </article>
             ))}
           </div>

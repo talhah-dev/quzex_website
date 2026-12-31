@@ -4,6 +4,9 @@ import ContactInquiryModel from "@/models/ContactInquiry";
 import { createProblemDetailsResponse } from "@/lib/api-error";
 
 type ContactRequestBody = {
+  landingPage?: string;
+  source?: string;
+  requestId?: string;
   name?: string;
   email?: string;
   phone?: string;
@@ -20,7 +23,8 @@ export async function POST(request: NextRequest) {
   try {
     let body: ContactRequestBody = {};
     try {
-      body = (await request.json()) as ContactRequestBody;
+      body = await request.json();
+      if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Expected an object");
     } catch {
       return createProblemDetailsResponse({
         status: 400,
@@ -31,11 +35,17 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    const requestId = normalizeValue(body.requestId);
+    const source = normalizeValue(body.source);
+    const landingPage = normalizeValue(body.landingPage);
     const payload = {
+      ...(/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(requestId) ? { requestId } : {}),
+      source: /^[\w.-]{1,100}$/.test(source) ? source : "unknown",
+      landingPage: /^\/[a-z0-9_/-]{0,180}$/i.test(landingPage) ? landingPage : "",
       name: normalizeValue(body.name),
       email: normalizeValue(body.email),
       phone: normalizeValue(body.phone),
-      service: normalizeValue(body.service || body.service_interest),
+      service: normalizeValue(body.service || body.service_interest) || "Help me choose",
       message: normalizeValue(body.message),
     };
 
@@ -58,9 +68,24 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    if (!/^[^\s@]+@[^\s@]+$/.test(payload.email)) {
+      return createProblemDetailsResponse({
+        status: 400, code: "ERR_INVALID_EMAIL", title: "Invalid email",
+        detail: "Enter a valid email address.", invalidParams: [{ name: "email", reason: "Invalid address" }],
+      });
+    }
+
     await connectToDatabase();
 
-    const inquiry = await ContactInquiryModel.create(payload);
+    const inquiry = await ContactInquiryModel.create(payload).catch(async (error) => {
+      if (error?.code !== 11000 || !payload.requestId) throw error;
+      const previous = await ContactInquiryModel.findOne({
+        requestId: payload.requestId, email: payload.email, name: payload.name,
+        phone: payload.phone, message: payload.message, service: payload.service,
+      });
+      if (!previous) throw error;
+      return previous;
+    });
 
     return NextResponse.json(
       {

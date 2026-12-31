@@ -42,16 +42,13 @@ export function AnimatedButton({
 }: AnimatedButtonProps) {
     const s = palette[color];
 
-    const content = (
-        <Button
-            onClick={onClick}
-            type={onClick ? "button" : undefined}
-            className={cn(
+    const buttonClass = cn(
                 "group relative cursor-pointer h-12 w-fit overflow-hidden rounded-full p-1 ps-6 pe-14 text-sm font-medium transition-all duration-500 hover:ps-14 hover:pe-6",
                 s.btn,
                 className
-            )}
-        >
+    );
+    const content = (
+        <>
             <span className="relative z-10 transition-all duration-500">{children}</span>
 
             <span
@@ -63,16 +60,14 @@ export function AnimatedButton({
             >
                 <ArrowUpRight size={16} className={cn(s.icon)} />
             </span>
-        </Button>
+        </>
     );
 
-    if (href) {
-        return (
-            <Link href={href} className="inline-block">
-                {content}
-            </Link>
-        );
-    }
-
-    return <div className="inline-block">{content}</div>;
+    return href ? (
+        <Button asChild className={buttonClass}>
+            <Link href={href} onClick={onClick}>{content}</Link>
+        </Button>
+    ) : (
+        <Button type="button" onClick={onClick} className={buttonClass}>{content}</Button>
+    );
 }

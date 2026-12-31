@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { AnimatedButton } from "@/components/ui/AnimatedButton";
 
 type ImageCTASectionProps = {
@@ -16,23 +17,19 @@ type ImageCTASectionProps = {
 export default function CTA({
     backgroundImage = "/22.png",
     eyebrow = "LET’S BUILD YOUR NEXT PROJECT",
-    titleTop = "Now imagine this",
-    accentText = "creative power",
-    titleBottom = "behind your next project",
-    description = "I help startups and businesses ship fast, accessible, and SEO-ready websites and web apps. Tell me your goal—I'll handle the build.",
-    buttonText = "Book a demo",
+    titleTop = "What should your",
+    accentText = "new website",
+    titleBottom = "help customers do?",
+    description = "Share your goals and any examples you like. We will suggest a scope, timeline and cost for your project.",
+    buttonText = "Request a quote",
     buttonHref = "/contact",
 }: ImageCTASectionProps) {
     return (
         <section className="px-4  max-w-7xl mx-auto">
             <div
                 className="relative overflow-hidden rounded-3xl flex items-center"
-                style={{
-                    backgroundImage: `url(${backgroundImage})`,
-                    backgroundSize: "cover",
-                    // backgroundPosition: "center",
-                }}
             >
+                <Image src={backgroundImage} alt="" fill sizes="(min-width: 1280px) 1248px, 100vw" className="object-cover" />
                 <div className="relative z-10 w-full">
                     <div className="max-w-7xl mx-auto px-6 md:px-16 py-14 md:py-16">
                         <div className="max-w-2xl">

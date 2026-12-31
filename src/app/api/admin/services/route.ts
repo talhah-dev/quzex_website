@@ -1,3 +1,4 @@
+import { isPreview } from "@/lib/service-copy";
 import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/dbConnect";
 import ServiceModel from "@/models/Service";
@@ -24,11 +25,12 @@ export async function POST(request: NextRequest) {
     const pricingHeading = String(body.pricingHeading || "").trim();
     const pricingDescription = String(body.pricingDescription || "").trim();
 
-    if (!slug || !title || !image || !category || !duration || !description) {
+    if (!slug || !title || !image || !category || !duration || !description || isPreview(title) || isPreview(description) || isPreview(longDescription) || isPreview(pricingDescription) ||
+        (Array.isArray(body.pricingPlans) && body.pricingPlans.some((plan: { description?: string }) => isPreview(plan?.description)))) {
       return NextResponse.json(
         {
           success: false,
-          message: "Slug, title, image, category, duration, and description are required.",
+          message: "Slug, title, image, category, duration, and a finished description are required. Remove any preview text.",
         },
         { status: 400 }
       );
@@ -40,7 +42,7 @@ export async function POST(request: NextRequest) {
 
     const pricingPlans: ServicePricingPlan[] = Array.isArray(body.pricingPlans)
       ? body.pricingPlans
-        .map((plan: any) => {
+        .map((plan: unknown) => {
           const currentPlan = (plan || {}) as Record<string, unknown>;
 
           return {
@@ -54,7 +56,7 @@ export async function POST(request: NextRequest) {
             isRecommended: Boolean(currentPlan.isRecommended),
           };
         })
-        .filter((plan: any) => plan.name && plan.description)
+        .filter((plan: ServicePricingPlan) => plan.name && plan.description)
       : [];
 
     await connectToDatabase();

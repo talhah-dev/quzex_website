@@ -1,3 +1,4 @@
+import { publishedArticles } from "@/lib/server/blog";
 import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/dbConnect";
 import BlogModel from "@/models/Blog";
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
 
     await connectToDatabase();
 
-    const filters = { isActive: true };
+    const filters = await publishedArticles();
     const totalItems = await BlogModel.countDocuments(filters);
     const totalPages = Math.max(1, Math.ceil(totalItems / limit));
     const page = Math.min(requestedPage, totalPages);

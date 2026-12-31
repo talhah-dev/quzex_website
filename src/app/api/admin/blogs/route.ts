@@ -1,3 +1,4 @@
+import { articleRedirects } from "@/lib/server/blog";
 import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/dbConnect";
 import BlogModel from "@/models/Blog";
@@ -10,12 +11,14 @@ export async function GET() {
   try {
     await connectToDatabase();
 
+    const redirects = await articleRedirects();
     const blogs = await BlogModel.find({}).sort({ createdAt: -1 }).lean();
 
     return NextResponse.json({
       success: true,
       data: blogs.map((blog) => ({
         ...blog,
+        consolidatedInto: redirects.get(blog.slug),
         _id: blog._id.toString(),
       })),
     });
@@ -70,13 +73,15 @@ export async function POST(request: NextRequest) {
 
     await connectToDatabase();
 
-    const existing = await BlogModel.findOne({ slug });
+    const existing = await BlogModel.findOne({ $or: [
+      { slug }, { title }, { "seo.metaTitle": seo?.metaTitle || title },
+    ] }).collation({ locale: "en", strength: 2 });
 
     if (existing) {
       return NextResponse.json(
         {
           success: false,
-          message: "A blog post with this slug already exists.",
+          message: "Another article already uses this title or URL. Edit the original or choose a distinct topic.",
         },
         { status: 409 }
       );

@@ -30,31 +30,17 @@ const FAQ_DATA: FaqItem[] = [
     },
     {
         question: "What is your typical project timeline?",
-        plainAnswer: "Timelines depend on the project scope and required functionality. Smaller websites are typically completed within 3 to 4 business days, while larger or full-stack projects generally take 1 to 2 weeks to complete with proper testing and launch preparation.",
-        answer: (
-            <>
-                Timelines depend on the project scope and required functionality. Smaller websites
-                are typically completed within 3 to 4 business days, while larger or full-stack
-                projects generally take 1 to 2 weeks to complete with proper testing and launch
-                preparation.
-            </>
-        ),
+        plainAnswer: "Timing depends on the scope, content and integrations. We confirm milestones for design, testing and launch in your project estimate.",
+        answer: "Timing depends on the scope, content and integrations. We confirm milestones for design, testing and launch in your project estimate.",
     },
     {
         question: "How is project pricing determined?",
-        plainAnswer: "Our standard packages are available in the pricing section. For custom projects, pricing is based on page count, features, integrations, and the overall scope of work. If your requirements are specific, we can prepare a custom quote that aligns with your project.",
+        plainAnswer: "We estimate the work from your page count, design, integrations and support needs. See our pricing guide or request a written quote.",
         answer: (
             <>
-                Our standard packages are available in the{" "}
-                <Link
-                    href="#pricing"
-                    className="font-medium text-[#0A211F] underline underline-offset-4"
-                >
-                    pricing section
-                </Link>
-                . For custom projects, pricing is based on page count, features, integrations, and
-                the overall scope of work. If your requirements are specific, we can prepare a
-                custom quote that aligns with your project.
+                We estimate the work from your page count, design, integrations and support needs. See our{" "}
+                <Link href="/pricing" className="underline">pricing guide</Link> or{" "}
+                <Link href="/contact#quote" className="underline">request a written quote</Link>.
             </>
         ),
     },

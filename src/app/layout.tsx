@@ -1,3 +1,4 @@
+import { SITE_CONFIG } from "@/lib/site";
 import type { Metadata } from "next";
 import { Inter_Tight, Instrument_Serif } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
@@ -21,11 +22,8 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://quzex.co"),
-  title: {
-    default: "Quzex | Website Development Agency in Pakistan",
-    template: "%s | Quzex",
-  },
+  metadataBase: new URL(SITE_CONFIG.siteUrl),
+  title: "Quzex | Website Development Agency in Pakistan",
   description:
     "Quzex is a professional website development agency in Pakistan, serving clients in Karachi, Lahore, and worldwide. We build modern business websites and deliver digital solutions.",
   keywords: [

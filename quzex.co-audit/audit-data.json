@@ -1,0 +1,183 @@
+{
+  "date": "2026-12-31",
+  "domain": "quzex.co",
+  "summary": {
+    "health_score": 51,
+    "business_type": "Web development agency",
+    "method": "Editorial assessment. Weights 22/23/20/10/10/10/5. Unmeasured performance excluded and remaining weights normalized.",
+    "top_findings": [
+      "Portfolio links return 404",
+      "69 posts share titles and two services show draft instructions",
+      "98 titles repeat the brand",
+      "Hardcoded aggregate rating",
+      "Contact field validation mismatch"
+    ],
+    "quick_wins": [
+      "Repair portfolio links",
+      "Unify form validation",
+      "Replace draft copy",
+      "Change cron to drafts",
+      "Repair price link"
+    ]
+  },
+  "crawl": {
+    "sitemap_urls": 99,
+    "posts": 84,
+    "distinct_post_titles": 28,
+    "posts_in_duplicate_title_groups": 69,
+    "service_details": 4
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 75,
+      "what_works": [
+        "99 matching sitemap canonicals"
+      ],
+      "findings": [
+        {
+          "title": "Portfolio links return 404",
+          "severity": "High",
+          "description": "Portfolio links return 404",
+          "recommendation": "Link to /work and redirect /portfolio"
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 35,
+      "what_works": [
+        "Four commercial detail pages"
+      ],
+      "findings": [
+        {
+          "title": "69 posts share titles and two services show draft instructions",
+          "severity": "High",
+          "description": "69 posts share titles and two services show draft instructions",
+          "recommendation": "Review overlapping articles and complete service records"
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 40,
+      "what_works": [
+        "One H1 per sitemap page"
+      ],
+      "findings": [
+        {
+          "title": "98 titles repeat the brand",
+          "severity": "High",
+          "description": "98 titles repeat the brand",
+          "recommendation": "Standardize title composition"
+        }
+      ]
+    },
+    {
+      "name": "Schema",
+      "score": 50,
+      "what_works": [
+        "Organization and breadcrumbs"
+      ],
+      "findings": [
+        {
+          "title": "Hardcoded aggregate rating",
+          "severity": "Medium",
+          "description": "Hardcoded aggregate rating",
+          "recommendation": "Remove unsupported claims"
+        }
+      ]
+    },
+    {
+      "name": "Performance",
+      "score": null,
+      "what_works": [
+        "Parallel home queries"
+      ],
+      "findings": [
+        {
+          "title": "Field data unavailable",
+          "severity": "Medium",
+          "description": "Field data unavailable",
+          "recommendation": "Measure mobile and desktop before prioritization"
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness",
+      "score": 50,
+      "what_works": [
+        "Discovery files exist"
+      ],
+      "findings": [
+        {
+          "title": "Markdown detail fallback returns homepage",
+          "severity": "Medium",
+          "description": "Markdown detail fallback returns homepage",
+          "recommendation": "Align HTML and Markdown"
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 60,
+      "what_works": [
+        "Modern formats enabled"
+      ],
+      "findings": [
+        {
+          "title": "Oversized sources",
+          "severity": "Medium",
+          "description": "Oversized sources",
+          "recommendation": "Measure transfers and provide responsive variants"
+        }
+      ]
+    }
+  ],
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Repair",
+        "timeframe": "Week 1",
+        "items": [
+          "Links",
+          "Forms",
+          "Draft workflow",
+          "Tracking"
+        ]
+      },
+      {
+        "name": "Improve offers",
+        "timeframe": "Weeks 2–4",
+        "items": [
+          "Services",
+          "Blog review"
+        ]
+      },
+      {
+        "name": "Evidence",
+        "timeframe": "Month 2",
+        "items": [
+          "Projects",
+          "Pricing",
+          "Mobile testing"
+        ]
+      },
+      {
+        "name": "Measure",
+        "timeframe": "Month 3",
+        "items": [
+          "Qualified leads",
+          "Closed revenue"
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "report": "FULL-AUDIT-REPORT.md",
+    "plan": "ACTION-PLAN.md",
+    "inventory": "crawl.csv",
+    "worksheet": "blog-review.csv"
+  }
+}

@@ -47,9 +47,9 @@ export async function GET() {
                   properties: {
                     name: { type: "string", example: "Jane Doe" },
                     email: { type: "string", format: "email", example: "jane@example.com" },
-                    phone: { type: "string", example: "+1234567890" },
-                    service: { type: "string", example: "Dynamic Website Development" },
-                    budget: { type: "string", example: "$1,000 - $3,000" },
+                    phone: { type: "string", description: "Optional callback number", example: "+1234567890" },
+                    service: { type: "string", default: "Help me choose", example: "Dynamic Website Development" },
+                    requestId: { type: "string", format: "uuid", description: "Reuse when retrying the same inquiry." },
                     message: {
                       type: "string",
                       example: "We need a custom website redesign focused on performance and conversions.",

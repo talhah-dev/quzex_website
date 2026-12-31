@@ -1,3 +1,4 @@
+import { articleRedirects } from "@/lib/server/blog";
 import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/dbConnect";
 import BlogModel from "@/models/Blog";
@@ -17,10 +18,12 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
     await connectToDatabase();
 
+    const primary = (await articleRedirects()).get(slug);
+    if (primary) return NextResponse.redirect(new URL(encodeURIComponent(primary), _request.url), 308);
     const blog = await BlogModel.findOneAndUpdate(
       { slug, isActive: true },
       { $inc: { views: 1 } },
-      { returnDocument: "after" }
+      { returnDocument: "after", timestamps: false }
     ).lean();
 
     if (!blog) {

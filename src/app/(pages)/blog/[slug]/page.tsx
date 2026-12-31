@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { offers } from "@/lib/service-copy";
+import Link from "next/link";
+import sanitizeHtml from "sanitize-html";
 import { notFound } from "next/navigation";
 import { Calendar, Eye } from "lucide-react";
 import Wrapper from "@/app/Wrapper";
-import BlogCommentsSection from "@/components/Blog/BlogCommentsSection";
 import { AnimatedButton } from "@/components/ui/AnimatedButton";
 import { Badge } from "@/components/ui/badge";
 import connectToDatabase from "@/lib/dbConnect";
@@ -64,35 +66,13 @@ function formatBlogContent(rawContent: string): string {
 }
 
 async function getBlogBySlug(slug: string, increment = false) {
-  try {
-    await connectToDatabase();
+  await connectToDatabase();
 
-    if (increment) {
-      const blog = await BlogModel.findOneAndUpdate(
-        { slug, isActive: true },
-        { $inc: { views: 1 } },
-        { returnDocument: "after" }
-      ).lean();
-
-      if (!blog) return null;
-
-      return {
-        ...blog,
-        _id: blog._id.toString(),
-      };
-    }
-
-    const blog = await BlogModel.findOne({ slug, isActive: true }).lean();
-
-    if (!blog) return null;
-
-    return {
-      ...blog,
-      _id: blog._id.toString(),
-    };
-  } catch {
-    return null;
-  }
+  const filter = { slug, isActive: true };
+  const blog = increment
+    ? await BlogModel.findOneAndUpdate(filter, { $inc: { views: 1 } }, { returnDocument: "after", timestamps: false }).lean()
+    : await BlogModel.findOne(filter).lean();
+  return blog ? { ...blog, _id: blog._id.toString() } : null;
 }
 
 // ─── Per-post dynamic metadata ────────────────────────────────────────────────
@@ -149,7 +129,14 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
   });
 
   const publishedDateStr = formatPublishedDate(post.createdAt);
-  const formattedContent = formatBlogContent(post.content);
+  const formattedContent = sanitizeHtml(formatBlogContent(post.content), {
+    transformTags: { h1: "h2" },
+    allowedSchemes: ["http", "https", "mailto"],
+  });
+  const serviceSlug = post.serviceSlug && Object.hasOwn(offers, post.serviceSlug) ? post.serviceSlug :
+    /full.stack|nextjs|custom.software|mern/i.test(slug) ? "full-stack-website-development" :
+    /motion|template/.test(slug) ? "dynamic-website-development" : "static-html-website";
+  const offer = offers[serviceSlug as keyof typeof offers];
 
   return (
     <Wrapper forceNavbarBackground>
@@ -184,6 +171,8 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
                   >
                     {post.category}
                   </Badge>
+                  <Link href="/about" className="text-sm underline">By Quzex</Link>
+                  {post.sourceUrl && <span className="text-xs">AI-assisted article</span>}
 
                   <div className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#0A211F]/60">
                     <Eye className="size-3.5 sm:size-4 text-[#0A211F]/45" />
@@ -214,6 +203,9 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
                 />
 
                 <div className="flex flex-wrap items-center gap-3 border-t border-[#0A211F]/10 pt-6 mt-4">
+                  <Link className="font-semibold underline underline-offset-4" href={`/services/${serviceSlug}`}>{offer.title}</Link>
+                  <Link className="underline" href="/work">Explore our work</Link>
+                  <AnimatedButton href={`/contact?service=${serviceSlug}#quote`} color="dark">Request a quote</AnimatedButton>
                   <AnimatedButton href="/blog" color="dark">
                     Back to Blog
                   </AnimatedButton>

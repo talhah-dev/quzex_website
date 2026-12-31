@@ -11,6 +11,7 @@ import TrustedMarquee from "@/components/Home/TrustedMarquee";
 import type { PortfolioCardRecord, TestimonialRecord } from "@/types";
 
 type HomePageContentProps = {
+  logos: { name: string; src: string }[];
   selectedCategory?: string;
   initialReviews?: TestimonialRecord[];
   initialPortfolio?: PortfolioCardRecord[];
@@ -18,6 +19,7 @@ type HomePageContentProps = {
 
 export default function HomePageContent({
   selectedCategory,
+  logos,
   initialReviews = [],
   initialPortfolio = [],
 }: HomePageContentProps) {
@@ -26,7 +28,7 @@ export default function HomePageContent({
       <Wrapper>
         <HeroSection />
         <div className="bg-[#f7f9f2]">
-          <TrustedMarquee />
+          <TrustedMarquee logos={logos} />
           <AboutSection />
           <PortfolioSection selectedCategory={selectedCategory} initialCards={initialPortfolio} />
           <SuccessInNumbers />

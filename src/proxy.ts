@@ -1,3 +1,4 @@
+import groups from "@/lib/blog-consolidation.json";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/auth-session";
@@ -11,6 +12,8 @@ import {
   generateWorkMarkdown,
 } from "@/lib/markdown-helpers";
 
+const priorArticles = new Set(Object.values(groups).flat());
+
 export async function proxy(request: NextRequest) {
   const incomingHost = (request.headers.get("x-forwarded-host") || request.headers.get("host") || "").toLowerCase().split(":")[0];
   const isWwwDomain = incomingHost === "www.quzex.co";
@@ -21,6 +24,22 @@ export async function proxy(request: NextRequest) {
   }
 
   const { pathname } = request.nextUrl;
+  if (pathname === "/home" || pathname === "/portfolio") {
+    const destination = request.nextUrl.clone();
+    destination.pathname = pathname === "/home" ? "/" : "/work";
+    return NextResponse.redirect(destination, 308);
+  }
+
+  if (pathname.startsWith("/blog/") && priorArticles.has(pathname.slice(6))) {
+    const { articleRedirects } = await import("@/lib/server/blog");
+    const primary = (await articleRedirects()).get(pathname.slice(6));
+    if (primary) {
+      const destination = request.nextUrl.clone();
+      destination.pathname = "/blog/" + primary;
+      return NextResponse.redirect(destination, 308);
+    }
+  }
+
   const acceptHeader = request.headers.get("accept") ?? "";
 
   const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
@@ -36,6 +55,12 @@ export async function proxy(request: NextRequest) {
   if (isLoginPage && session) {
     const dashboardUrl = new URL("/dashboard", request.url);
     return NextResponse.redirect(dashboardUrl);
+  }
+
+  const publicAuth = ["/api/admin/auth/login", "/api/admin/auth/logout"];
+  const isGenerator = pathname === "/api/admin/blogs/generate";
+  if (pathname.startsWith("/api/admin/") && !publicAuth.includes(pathname) && !isGenerator && session?.role !== "admin") {
+    return NextResponse.json({ success: false, message: "Admin sign-in required." }, { status: 401 });
   }
 
   if (pathname.startsWith("/api/")) {
@@ -69,24 +94,19 @@ export async function proxy(request: NextRequest) {
 
   const validPages: Record<string, () => string> = {
     "/": generateHomeMarkdown,
-    "/about": generateServicesMarkdown,
     "/services": generateServicesMarkdown,
     "/work": generateWorkMarkdown,
-    "/portfolio": generateWorkMarkdown,
     "/blog": generateBlogMarkdown,
     "/contact": generateContactMarkdown,
-    "/reviews": generateServicesMarkdown,
     "/developer": generateDeveloperMarkdown,
   };
 
-  const isKnownRoute =
-    pathname in validPages ||
-    pathname.startsWith("/blog/") ||
-    pathname.startsWith("/services/");
-
   if (isMarkdownRequested) {
-    if (isKnownRoute) {
-      const getMarkdown = validPages[pathname] ?? generateHomeMarkdown;
+    if (/^\/(about|reviews|privacy-policy|terms-of-service|brand-assets|pricing|blog\/.+|services\/.+|work\/.+)$/.test(pathname)) {
+      return NextResponse.next();
+    }
+    if (Object.hasOwn(validPages, pathname)) {
+      const getMarkdown = validPages[pathname];
       return new NextResponse(getMarkdown(), {
         status: 200,
         headers: {

@@ -78,7 +78,7 @@ export default function WorkPagination({
               scroll={false}
             >
               <ChevronLeft className="size-4" />
-              <span>Previous</span>
+              <span className="sr-only sm:not-sr-only">Previous</span>
             </Link>
           </PaginationLink>
         </PaginationItem>
@@ -133,7 +133,7 @@ export default function WorkPagination({
               href={buildPageHref(Math.min(totalPages, currentPage + 1), activeCategory, searchQuery)}
               scroll={false}
             >
-              <span>Next</span>
+              <span className="sr-only sm:not-sr-only">Next</span>
               <ChevronRight className="size-4" />
             </Link>
           </PaginationLink>

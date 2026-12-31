@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMutation } from "@tanstack/react-query";
+import { getAdminInquiries } from "@/lib/api/contact";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -57,6 +58,12 @@ type DashboardShellProps = {
 
 export default function DashboardShell({ activeItem, children }: DashboardShellProps) {
   const router = useRouter();
+  const { data: unread = 0 } = useQuery({
+    queryKey: ["admin-inquiries"],
+    queryFn: getAdminInquiries,
+    refetchInterval: 60000,
+    select: items => items.filter(item => item.status === "new").length,
+  });
   const { mutate, isPending } = useMutation({
     mutationFn: logoutAdmin,
     onSuccess: (data) => {
@@ -72,6 +79,9 @@ export default function DashboardShell({ activeItem, children }: DashboardShellP
   return (
     <section className="min-h-screen bg-[#eef3e8] text-[#0A211F]">
       <div className="lg:pl-[280px]">
+        {unread > 0 && <div role="status" className="bg-[#D8F782] p-3 text-center">
+          <Link href="/dashboard/inquiries" className="font-medium underline">{unread} new {unread === 1 ? "inquiry" : "inquiries"} to review</Link>
+        </div>}
         <aside className="relative overflow-hidden border-b border-[#E9F3E6]/10 bg-[#0A211F] px-4 py-6 text-[#E9F3E6] lg:fixed lg:inset-y-0 lg:left-0 lg:w-[280px] lg:overflow-y-auto lg:border-b-0 lg:border-r lg:border-r-[#E9F3E6]/10 lg:py-8">
           <div
             aria-hidden

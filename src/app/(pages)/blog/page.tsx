@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { publishedArticles } from "@/lib/server/blog";
 import Image from "next/image";
 import Link from "next/link";
 import { Calendar, Eye, FileText } from "lucide-react";
@@ -31,23 +33,14 @@ function formatPublishedDate(date?: Date | string) {
   });
 }
 
-export const metadata = buildPageMetadata({
-  title: "Web Development Blog & Insights | Quzex Pakistan",
-  description:
-    "Read articles and insights from Quzex on website planning, Next.js development, redesign strategies, SEO performance, and digital solutions for growing businesses in Pakistan and beyond.",
-  path: "/blog",
-  keywords: [
-    "quzex blog",
-    "web development blog Pakistan",
-    "website development articles",
-    "Next.js tutorials",
-    "website redesign strategies",
-    "SEO guides Pakistan",
-    "website planning guides",
-    "digital marketing blog Pakistan",
-    "web design tips",
-  ],
-});
+export async function generateMetadata({ searchParams }: BlogPageProps) {
+  const page = parsePositivePage((await searchParams).page);
+  return buildPageMetadata({
+    title: "Web Development Guides" + (page > 1 ? " - Page " + page : ""),
+    description: "Practical guides for business owners comparing website designs, app development, performance and search visibility.",
+    path: page > 1 ? "/blog?page=" + page : "/blog",
+  });
+}
 
 const BLOGS_PER_PAGE = 15;
 
@@ -67,41 +60,34 @@ async function getPublicBlogs(requestedPage: number): Promise<{
   currentPage: number;
   totalPages: number;
 }> {
-  try {
-    await connectToDatabase();
-    const filters = { isActive: true };
-    const totalItems = await BlogModel.countDocuments(filters);
-    const totalPages = Math.max(1, Math.ceil(totalItems / BLOGS_PER_PAGE));
-    const currentPage = Math.min(requestedPage, totalPages);
-    const skip = (currentPage - 1) * BLOGS_PER_PAGE;
+  await connectToDatabase();
+  const filters = await publishedArticles();
+  const totalItems = await BlogModel.countDocuments(filters);
+  const totalPages = Math.max(1, Math.ceil(totalItems / BLOGS_PER_PAGE));
+  const currentPage = Math.min(requestedPage, totalPages);
+  const skip = (currentPage - 1) * BLOGS_PER_PAGE;
 
-    const blogs = await BlogModel.find(filters)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(BLOGS_PER_PAGE)
-      .lean();
+  const blogs = await BlogModel.find(filters).select("-content")
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(BLOGS_PER_PAGE)
+    .lean();
 
-    return {
-      posts: blogs.map((blog) => ({
-        ...blog,
-        _id: blog._id.toString(),
-      })) as BlogRecord[],
-      currentPage,
-      totalPages,
-    };
-  } catch {
-    return {
-      posts: [],
-      currentPage: 1,
-      totalPages: 1,
-    };
-  }
+  return {
+    posts: blogs.map((blog) => ({
+      ...blog,
+      _id: blog._id.toString(),
+    })) as BlogRecord[],
+    currentPage,
+    totalPages,
+  };
 }
 
 export default async function BlogPage({ searchParams }: BlogPageProps) {
   const { page } = await searchParams;
   const requestedPage = parsePositivePage(page);
   const { posts, currentPage, totalPages } = await getPublicBlogs(requestedPage);
+  if (requestedPage > totalPages) notFound();
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", path: "/" },
     { name: "Blog", path: "/blog" },

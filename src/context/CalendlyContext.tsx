@@ -1,5 +1,6 @@
 "use client";
 
+import { trackLeadEvent } from "@/lib/lead-events";
 import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { X, Loader2, Calendar } from "lucide-react";
 import { SITE_LINKS } from "@/lib/site";
@@ -13,6 +14,7 @@ interface CalendlyContextType {
 const CalendlyContext = createContext<CalendlyContextType | undefined>(undefined);
 
 export function CalendlyProvider({ children }: { children: React.ReactNode }) {
+  const frame = React.useRef<HTMLIFrameElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [calendlyUrl, setCalendlyUrl] = useState<string>(SITE_LINKS.calendly);
   const [isLoading, setIsLoading] = useState(true);
@@ -32,6 +34,14 @@ export function CalendlyProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    let recorded = false;
+    const onBooking = (event: MessageEvent) => {
+      if (!recorded && frame.current && event.source === frame.current.contentWindow &&
+          event.origin === "https://calendly.com" && event.data?.event === "calendly.event_scheduled") {
+        recorded = true;
+        trackLeadEvent("booking_confirmed");
+      }
+    };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
         closeCalendly();
@@ -40,6 +50,7 @@ export function CalendlyProvider({ children }: { children: React.ReactNode }) {
 
     if (isOpen) {
       document.body.style.overflow = "hidden";
+      window.addEventListener("message", onBooking);
       window.addEventListener("keydown", handleKeyDown);
     } else {
       document.body.style.overflow = "";
@@ -47,11 +58,12 @@ export function CalendlyProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("message", onBooking);
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, closeCalendly]);
 
-  const embedUrl = `${calendlyUrl}?hide_landing_page_details=0&hide_gdpr_banner=1&background_color=0a211f&text_color=e9f3e6&primary_color=d8f782`;
+  const embedUrl = `${calendlyUrl}?embed_domain=${typeof window === "undefined" ? "" : window.location.hostname}&embed_type=Inline&hide_landing_page_details=0&background_color=0a211f&text_color=e9f3e6&primary_color=d8f782`;
 
   return (
     <CalendlyContext.Provider value={{ isOpen, openCalendly, closeCalendly }}>
@@ -60,7 +72,7 @@ export function CalendlyProvider({ children }: { children: React.ReactNode }) {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 md:p-6"
         >
           <div
             onClick={closeCalendly}
@@ -102,6 +114,7 @@ export function CalendlyProvider({ children }: { children: React.ReactNode }) {
               )}
 
               <iframe
+                ref={frame}
                 src={embedUrl}
                 width="100%"
                 height="100%"

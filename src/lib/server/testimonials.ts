@@ -2,11 +2,11 @@ import connectToDatabase from "@/lib/dbConnect";
 import TestimonialModel from "@/models/Testimonial";
 import type { TestimonialRecord } from "@/types";
 
-export async function getTestimonialsServer(): Promise<TestimonialRecord[]> {
+export async function getTestimonialsServer(limit = 0): Promise<TestimonialRecord[]> {
   try {
     await connectToDatabase();
-    const docs = await TestimonialModel.find({ isActive: true }).sort({ createdAt: -1 }).lean();
-    return docs.map((doc: any) => ({
+    const docs = await TestimonialModel.find({ isActive: true }).sort({ createdAt: -1 }).limit(limit).lean();
+    return docs.map((doc) => ({
       _id: doc._id.toString(),
       name: doc.name,
       country: doc.country,

@@ -73,7 +73,8 @@ const Testimonials = ({
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["testimonials"],
+    queryKey: ["testimonials", maxItems || "all"],
+    enabled: !maxItems || !initialReviews.length,
     queryFn: getTestimonials,
     initialData: initialReviews.length > 0 ? initialReviews : undefined,
   });

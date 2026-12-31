@@ -1,5 +1,7 @@
 "use client";
 
+import { SITE_LINKS } from "@/lib/site";
+
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { FaWhatsapp } from "react-icons/fa";
@@ -13,7 +15,7 @@ export default function WhatsAppFloating() {
 
   return (
     <Link
-      href={settings?.whatsapp || "#"}
+      href={settings?.whatsapp || SITE_LINKS.whatsapp}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"

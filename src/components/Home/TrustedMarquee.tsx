@@ -11,17 +11,6 @@ export type MarqueeLogo = {
     height?: number;
 };
 
-export const DEFAULT_MARQUEE_LOGOS: MarqueeLogo[] = [
-    { name: "Apex Global", src: "/client_logos/29.png" },
-    { name: "Pulse Tech", src: "/client_logos/21.png" },
-    { name: "Vanguard Systems", src: "/client_logos/28.webp" },
-    { name: "NEXUS Digital", src: "/client_logos/29.webp" },
-    { name: "Horizon Brands", src: "/client_logos/46.png" },
-    { name: "Lumina Commerce", src: "/client_logos/7.png" },
-    { name: "Starlight Media", src: "/client_logos/2.png" },
-    { name: "Summit Cloud", src: "/client_logos/14.png" }
-];
-
 type Props = {
     title?: string;
     logos?: MarqueeLogo[];
@@ -42,7 +31,7 @@ function MarqueeRow({
     invertLogos?: boolean;
 }) {
     const doubled = [...logos, ...logos];
-    const style = { ["--qm-duration" as any]: `${speedSeconds}s` } as CSSProperties;
+    const style = { "--qm-duration": `${speedSeconds}s` } as CSSProperties;
 
     return (
         <div
@@ -107,8 +96,8 @@ function MarqueeRow({
 }
 
 export default function TrustedMarquee({
-    title = "Trusted by 250+ of the world’s brands",
-    logos = DEFAULT_MARQUEE_LOGOS,
+    title = "Clients and collaborators",
+    logos = [],
     className,
     speedSeconds = 26,
     invertLogos = false,

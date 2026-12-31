@@ -1,3 +1,5 @@
+import { buildServicePageSchema, stringifyJsonLd } from "@/lib/seo";
+import { serviceCopy } from "@/lib/service-copy";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -24,7 +26,7 @@ async function getPublishedServices(): Promise<ServiceRecord[]> {
     .lean();
 
   return services.map((service) => ({
-    ...service,
+    ...serviceCopy(service),
     _id: service._id.toString(),
   })) as ServiceRecord[];
 }
@@ -43,6 +45,9 @@ export default async function ServicesListing({ className }: ServicesListingProp
   return (
     <section className={cn("px-4 py-16 md:px-6 lg:px-8", className)}>
       <div className="mx-auto max-w-7xl">
+        {services.length > 0 && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: stringifyJsonLd(buildServicePageSchema(services)) }} />
+        )}
         {hasError ? (
           <div className="rounded-2xl border border-[#d9485f]/15 bg-[#fff5f5] p-6 text-sm text-[#8a1c2f]">
             Unable to load services right now.
@@ -93,7 +98,7 @@ export default async function ServicesListing({ className }: ServicesListingProp
                 </Link>
 
                 <CardFooter className="flex-col items-start space-y-4 pt-4">
-                  <span className="text-sm text-[#0A211F]/70">{service.duration}</span>
+                  <span className="text-sm text-[#0A211F]/70">{service.duration} (initial scope)</span>
                   <Button
                     asChild
                     className="w-full cursor-pointer bg-[#0A211F] text-[#E9F3E6] hover:bg-[#143531]"

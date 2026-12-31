@@ -11,6 +11,11 @@ export type BlogSeo = {
 };
 
 export type Blog = {
+  sourceUrl?: string;
+  sourceTitle?: string;
+  serviceSlug?: string;
+  generationDay?: string;
+  generatedTitle?: string;
   title: string;
   slug: string;
   category: string;
@@ -25,6 +30,7 @@ export type Blog = {
 };
 
 export type BlogRecord = Blog & {
+  consolidatedInto?: string;
   _id: string;
 };
 

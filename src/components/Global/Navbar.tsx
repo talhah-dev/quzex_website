@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -22,6 +22,7 @@ type NavbarProps = {
 }
 
 export default function Navbar({ forceBackground = false }: NavbarProps) {
+    const toggle = useRef<HTMLButtonElement>(null)
     const [open, setOpen] = useState(false)
     const [scrolled, setScrolled] = useState(false)
     const pathname = usePathname()
@@ -42,7 +43,10 @@ export default function Navbar({ forceBackground = false }: NavbarProps) {
     useEffect(() => {
         if (!open) return
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setOpen(false)
+            if (e.key === 'Escape') {
+                setOpen(false)
+                toggle.current?.focus()
+            }
         }
         window.addEventListener('keydown', onKeyDown)
         return () => window.removeEventListener('keydown', onKeyDown)
@@ -118,6 +122,7 @@ export default function Navbar({ forceBackground = false }: NavbarProps) {
 
                         <button
                             type="button"
+                            ref={toggle}
                             onClick={() => setOpen((v) => !v)}
                             aria-label={open ? 'Close menu' : 'Open menu'}
                             aria-expanded={open}
@@ -133,6 +138,7 @@ export default function Navbar({ forceBackground = false }: NavbarProps) {
                 className={`md:hidden fixed inset-0 z-40 transition-opacity duration-300 ${open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
                     }`}
                 aria-hidden={!open}
+                inert={!open}
             >
                 <button
                     type="button"

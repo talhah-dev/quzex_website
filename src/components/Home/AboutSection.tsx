@@ -22,12 +22,12 @@ export default function AboutSection({
     heading = "Everything your brand needs to lead",
     accent = "all in one place.",
     description = "Quzex is a specialized full-stack web development agency based in Karachi, Pakistan, building high-performance web applications, modern corporate websites, and conversion-focused digital platforms for businesses worldwide.",
-    helper = "Engineered on Next.js, React, Node.js, and MongoDB, Quzex delivers custom websites, web redesigns, and AI integrations with rapid 3-to-4-day turnaround times, 99% on-time completion, and dedicated 24-hour SLA technical support.",
+    helper = "We use Next.js, React, Node.js and MongoDB to build business websites, redesign existing sites and integrate the tools your team uses.",
     ctaText = "Start your website project",
     ctaHref = "/contact",
     // imageSrc = "https://images.unsplash.com/photo-1650661926447-9efb2610f64c?q=80&w=1173&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
     imageSrc = "/quzex-company.png",
-    imageAlt = "Work preview",
+    imageAlt = "Quzex web development team",
     className,
 }: AboutSectionProps) {
     return (
@@ -71,7 +71,7 @@ export default function AboutSection({
                                     width={1200}
                                     height={800}
                                     className="h-auto w-full object-cover w-full md:h-[35rem] opacity-95"
-                                    priority={false}
+                                    sizes="(min-width: 1024px) 50vw, 100vw"
                                 />
                             </div>
                         </div>
