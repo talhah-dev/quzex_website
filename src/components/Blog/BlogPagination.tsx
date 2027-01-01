@@ -7,15 +7,14 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { buildBlogUrl, type BlogSortOption } from "@/lib/blog-filters";
 
 type BlogPaginationProps = {
   currentPage: number;
   totalPages: number;
+  sort?: BlogSortOption;
+  category?: string;
 };
-
-function buildBlogPageHref(page: number) {
-  return page > 1 ? `/blog?page=${page}` : "/blog";
-}
 
 function getVisiblePages(currentPage: number, totalPages: number) {
   if (totalPages <= 5) {
@@ -33,7 +32,12 @@ function getVisiblePages(currentPage: number, totalPages: number) {
   return [currentPage - 1, currentPage, currentPage + 1];
 }
 
-export default function BlogPagination({ currentPage, totalPages }: BlogPaginationProps) {
+export default function BlogPagination({
+  currentPage,
+  totalPages,
+  sort = "newest",
+  category,
+}: BlogPaginationProps) {
   if (totalPages <= 1) {
     return null;
   }
@@ -41,13 +45,14 @@ export default function BlogPagination({ currentPage, totalPages }: BlogPaginati
   const visiblePages = getVisiblePages(currentPage, totalPages);
   const showLeadingEllipsis = visiblePages[0] > 1;
   const showTrailingEllipsis = visiblePages[visiblePages.length - 1] < totalPages;
+  const hrefFor = (page: number) => buildBlogUrl({ page, sort, category });
 
   return (
     <Pagination className="mt-10">
       <PaginationContent>
         <PaginationItem>
           <PaginationPrevious
-            href={buildBlogPageHref(Math.max(1, currentPage - 1))}
+            href={hrefFor(Math.max(1, currentPage - 1))}
             aria-disabled={currentPage === 1}
             tabIndex={currentPage === 1 ? -1 : undefined}
             className={currentPage === 1 ? "pointer-events-none opacity-50" : undefined}
@@ -57,7 +62,7 @@ export default function BlogPagination({ currentPage, totalPages }: BlogPaginati
         {showLeadingEllipsis ? (
           <>
             <PaginationItem>
-              <PaginationLink href={buildBlogPageHref(1)} isActive={currentPage === 1}>
+              <PaginationLink href={hrefFor(1)} isActive={currentPage === 1}>
                 1
               </PaginationLink>
             </PaginationItem>
@@ -69,7 +74,7 @@ export default function BlogPagination({ currentPage, totalPages }: BlogPaginati
 
         {visiblePages.map((page) => (
           <PaginationItem key={page}>
-            <PaginationLink href={buildBlogPageHref(page)} isActive={currentPage === page}>
+            <PaginationLink href={hrefFor(page)} isActive={currentPage === page}>
               {page}
             </PaginationLink>
           </PaginationItem>
@@ -81,10 +86,7 @@ export default function BlogPagination({ currentPage, totalPages }: BlogPaginati
               <PaginationEllipsis />
             </PaginationItem>
             <PaginationItem>
-              <PaginationLink
-                href={buildBlogPageHref(totalPages)}
-                isActive={currentPage === totalPages}
-              >
+              <PaginationLink href={hrefFor(totalPages)} isActive={currentPage === totalPages}>
                 {totalPages}
               </PaginationLink>
             </PaginationItem>
@@ -93,7 +95,7 @@ export default function BlogPagination({ currentPage, totalPages }: BlogPaginati
 
         <PaginationItem>
           <PaginationNext
-            href={buildBlogPageHref(Math.min(totalPages, currentPage + 1))}
+            href={hrefFor(Math.min(totalPages, currentPage + 1))}
             aria-disabled={currentPage === totalPages}
             tabIndex={currentPage === totalPages ? -1 : undefined}
             className={currentPage === totalPages ? "pointer-events-none opacity-50" : undefined}

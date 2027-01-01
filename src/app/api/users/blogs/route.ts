@@ -1,6 +1,7 @@
-import { publishedArticles } from "@/lib/server/blog";
 import { NextResponse } from "next/server";
+import { getBlogSortQuery, parseBlogSort } from "@/lib/blog-filters";
 import connectToDatabase from "@/lib/dbConnect";
+import { publishedArticles } from "@/lib/server/blog";
 import BlogModel from "@/models/Blog";
 
 export const runtime = "nodejs";
@@ -27,20 +28,36 @@ export async function GET(request: Request) {
       MAX_BLOG_LIMIT,
       parsePositiveNumber(searchParams.get("limit"), DEFAULT_BLOG_LIMIT)
     );
+    const sort = parseBlogSort(searchParams.get("sort"));
+    const category = searchParams.get("category")?.trim() || "";
 
     await connectToDatabase();
 
-    const filters = await publishedArticles();
-    const totalItems = await BlogModel.countDocuments(filters);
+    const baseFilters = await publishedArticles();
+    const filters: Record<string, unknown> = { ...baseFilters };
+
+    if (category && category !== "All") {
+      filters.category = category;
+    }
+
+    const [totalItems, rawCategories] = await Promise.all([
+      BlogModel.countDocuments(filters),
+      BlogModel.distinct("category", baseFilters),
+    ]);
+
     const totalPages = Math.max(1, Math.ceil(totalItems / limit));
     const page = Math.min(requestedPage, totalPages);
     const skip = (page - 1) * limit;
 
     const blogs = await BlogModel.find(filters)
-      .sort({ createdAt: -1 })
+      .sort(getBlogSortQuery(sort))
       .skip(skip)
       .limit(limit)
       .lean();
+
+    const categories = rawCategories
+      .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+      .sort((a, b) => a.localeCompare(b));
 
     return NextResponse.json({
       success: true,
@@ -49,6 +66,9 @@ export async function GET(request: Request) {
           ...blog,
           _id: blog._id.toString(),
         })),
+        categories,
+        sort,
+        category: category && category !== "All" ? category : "All",
         pagination: {
           page,
           limit,

@@ -1,14 +1,20 @@
 import { notFound } from "next/navigation";
-import { publishedArticles } from "@/lib/server/blog";
 import Image from "next/image";
 import Link from "next/link";
 import { Calendar, Eye, FileText } from "lucide-react";
 import Wrapper from "@/app/Wrapper";
+import BlogFilterBar from "@/components/Blog/BlogFilterBar";
 import BlogPagination from "@/components/Blog/BlogPagination";
 import HeroSection from "@/components/common/HeroSection";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  getBlogSortQuery,
+  parseBlogSort,
+  type BlogSortOption,
+} from "@/lib/blog-filters";
 import connectToDatabase from "@/lib/dbConnect";
+import { publishedArticles } from "@/lib/server/blog";
 import BlogModel from "@/models/Blog";
 import type { BlogRecord } from "@/types";
 import { buildBreadcrumbSchema, buildPageMetadata, stringifyJsonLd } from "@/lib/seo";
@@ -37,7 +43,8 @@ export async function generateMetadata({ searchParams }: BlogPageProps) {
   const page = parsePositivePage((await searchParams).page);
   return buildPageMetadata({
     title: "Web Development Guides" + (page > 1 ? " - Page " + page : ""),
-    description: "Practical guides for business owners comparing website designs, app development, performance and search visibility.",
+    description:
+      "Practical guides for business owners comparing website designs, app development, performance and search visibility.",
     path: page > 1 ? "/blog?page=" + page : "/blog",
   });
 }
@@ -47,6 +54,8 @@ const BLOGS_PER_PAGE = 15;
 type BlogPageProps = {
   searchParams: Promise<{
     page?: string;
+    sort?: string;
+    category?: string;
   }>;
 };
 
@@ -55,39 +64,75 @@ function parsePositivePage(value?: string) {
   return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
 }
 
-async function getPublicBlogs(requestedPage: number): Promise<{
+async function getPublicBlogs({
+  requestedPage,
+  sort,
+  category,
+}: {
+  requestedPage: number;
+  sort: BlogSortOption;
+  category: string;
+}): Promise<{
   posts: BlogRecord[];
+  categories: string[];
+  totalItems: number;
   currentPage: number;
   totalPages: number;
 }> {
   await connectToDatabase();
-  const filters = await publishedArticles();
-  const totalItems = await BlogModel.countDocuments(filters);
+  const baseFilters = await publishedArticles();
+  const filters: Record<string, unknown> = { ...baseFilters };
+
+  if (category && category !== "All") {
+    filters.category = category;
+  }
+
+  const [totalItems, rawCategories] = await Promise.all([
+    BlogModel.countDocuments(filters),
+    BlogModel.distinct("category", baseFilters),
+  ]);
+
   const totalPages = Math.max(1, Math.ceil(totalItems / BLOGS_PER_PAGE));
   const currentPage = Math.min(requestedPage, totalPages);
   const skip = (currentPage - 1) * BLOGS_PER_PAGE;
 
-  const blogs = await BlogModel.find(filters).select("-content")
-    .sort({ createdAt: -1 })
+  const blogs = await BlogModel.find(filters)
+    .select("-content")
+    .sort(getBlogSortQuery(sort))
     .skip(skip)
     .limit(BLOGS_PER_PAGE)
     .lean();
+
+  const categories = rawCategories
+    .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+    .sort((a, b) => a.localeCompare(b));
 
   return {
     posts: blogs.map((blog) => ({
       ...blog,
       _id: blog._id.toString(),
     })) as BlogRecord[],
+    categories,
+    totalItems,
     currentPage,
     totalPages,
   };
 }
 
 export default async function BlogPage({ searchParams }: BlogPageProps) {
-  const { page } = await searchParams;
-  const requestedPage = parsePositivePage(page);
-  const { posts, currentPage, totalPages } = await getPublicBlogs(requestedPage);
+  const resolvedSearchParams = await searchParams;
+  const requestedPage = parsePositivePage(resolvedSearchParams.page);
+  const sort = parseBlogSort(resolvedSearchParams.sort);
+  const category = resolvedSearchParams.category?.trim() || "All";
+
+  const { posts, categories, totalItems, currentPage, totalPages } = await getPublicBlogs({
+    requestedPage,
+    sort,
+    category,
+  });
+
   if (requestedPage > totalPages) notFound();
+
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", path: "/" },
     { name: "Blog", path: "/blog" },
@@ -110,22 +155,35 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
 
       <section className="bg-[#f7f9f2] px-4 py-16 md:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
+          <BlogFilterBar
+            sort={sort}
+            category={category}
+            categories={categories}
+            totalItems={totalItems}
+          />
+
           {posts.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-[#0A211F]/12 bg-white py-24 text-center">
               <div className="inline-flex rounded-2xl bg-[#EDF6E8] p-5">
                 <FileText className="size-8 text-[#0A211F]/40" />
               </div>
               <div className="space-y-2">
-                <p className="text-lg font-semibold text-[#0A211F]">No blog posts yet</p>
+                <p className="text-lg font-semibold text-[#0A211F]">
+                  {category !== "All" ? "No blog posts in this category" : "No blog posts yet"}
+                </p>
                 <p className="max-w-sm text-sm leading-relaxed text-[#0A211F]/58">
-                  We&rsquo;re working on new content. Check back soon or reach out to us in the meantime.
+                  {category !== "All"
+                    ? "Try selecting another category or resetting the filters to view all articles."
+                    : "We’re working on new content. Check back soon or reach out to us in the meantime."}
                 </p>
               </div>
               <Button
                 asChild
                 className="mt-2 rounded-xl bg-[#0A211F] px-6 text-[#E9F3E6] hover:bg-[#143531]"
               >
-                <Link href="/contact">Contact Us</Link>
+                <Link href={category !== "All" ? "/blog" : "/contact"}>
+                  {category !== "All" ? "View All Posts" : "Contact Us"}
+                </Link>
               </Button>
             </div>
           ) : (
@@ -194,7 +252,12 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                 ))}
               </div>
 
-              <BlogPagination currentPage={currentPage} totalPages={totalPages} />
+              <BlogPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                sort={sort}
+                category={category}
+              />
 
               <div className="mt-10 flex justify-center">
                 <Button

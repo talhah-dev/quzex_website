@@ -1,4 +1,5 @@
 import axios from "axios";
+import type { BlogSortOption } from "@/lib/blog-filters";
 import type { BlogRecord, CreateBlogPayload, UpdateBlogPayload } from "@/types";
 
 type BlogResponse = {
@@ -12,6 +13,9 @@ type PaginatedBlogListResponse = {
   message?: string;
   data?: {
     items: BlogRecord[];
+    categories: string[];
+    sort: BlogSortOption;
+    category: string;
     pagination: {
       page: number;
       limit: number;
@@ -36,9 +40,24 @@ type DeleteBlogResponse = {
 
 // ─── Public (frontend) ────────────────────────────────────────────────────────
 
-export async function getPublicBlogs({ page = 1, limit = 15 }: { page?: number; limit?: number } = {}) {
+export async function getPublicBlogs({
+  page = 1,
+  limit = 15,
+  sort = "newest",
+  category,
+}: {
+  page?: number;
+  limit?: number;
+  sort?: BlogSortOption;
+  category?: string;
+} = {}) {
+  const params: Record<string, string | number> = { page, limit, sort };
+  if (category && category !== "All") {
+    params.category = category;
+  }
+
   const response = await axios.get<PaginatedBlogListResponse>("/api/users/blogs", {
-    params: { page, limit },
+    params,
   });
 
   if (!response.data?.success || !response.data.data) {
