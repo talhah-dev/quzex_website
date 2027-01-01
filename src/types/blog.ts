@@ -30,7 +30,6 @@ export type Blog = {
 };
 
 export type BlogRecord = Blog & {
-  consolidatedInto?: string;
   _id: string;
 };
 

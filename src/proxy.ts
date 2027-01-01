@@ -1,4 +1,3 @@
-import groups from "@/lib/blog-consolidation.json";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/auth-session";
@@ -11,8 +10,6 @@ import {
   generateServicesMarkdown,
   generateWorkMarkdown,
 } from "@/lib/markdown-helpers";
-
-const priorArticles = new Set(Object.values(groups).flat());
 
 export async function proxy(request: NextRequest) {
   const incomingHost = (request.headers.get("x-forwarded-host") || request.headers.get("host") || "").toLowerCase().split(":")[0];
@@ -28,16 +25,6 @@ export async function proxy(request: NextRequest) {
     const destination = request.nextUrl.clone();
     destination.pathname = pathname === "/home" ? "/" : "/work";
     return NextResponse.redirect(destination, 308);
-  }
-
-  if (pathname.startsWith("/blog/") && priorArticles.has(pathname.slice(6))) {
-    const { articleRedirects } = await import("@/lib/server/blog");
-    const primary = (await articleRedirects()).get(pathname.slice(6));
-    if (primary) {
-      const destination = request.nextUrl.clone();
-      destination.pathname = "/blog/" + primary;
-      return NextResponse.redirect(destination, 308);
-    }
   }
 
   const acceptHeader = request.headers.get("accept") ?? "";

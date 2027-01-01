@@ -8,7 +8,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:seo": "tsx --test scripts/test-seo.ts",
     "test": "node scripts/test-agent-readiness.mjs"
   },
   "dependencies": {

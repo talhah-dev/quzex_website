@@ -77,7 +77,7 @@ export default function DashboardBlogs() {
   }
 
   const categoriesCount = new Set(blogs.map((post) => post.category)).size;
-  const activeCount = blogs.filter((post) => post.isActive && !post.consolidatedInto).length;
+  const activeCount = blogs.filter((post) => post.isActive).length;
 
   return (
     <div className="grid gap-6">
@@ -249,7 +249,6 @@ export default function DashboardBlogs() {
                   <div className="space-y-1.5">
                     <span className="block text-xs font-mono text-[#0A211F]/50 truncate">
                       /blog/{post.slug}
-                      {post.consolidatedInto && <span className="block text-amber-900">Redirects to /blog/{post.consolidatedInto}</span>}
                     </span>
                     <h3 className="line-clamp-2 text-lg font-semibold text-[#0A211F]">
                       {post.title}
